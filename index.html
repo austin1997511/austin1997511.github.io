@@ -429,16 +429,20 @@
       </div>
 
       <div class="modal-body" id="modalBody">
-        <div class="modal-hero-visual" id="modalVisual"></div>
-        <div class="modal-header-block">
-          <div class="modal-meta-row">
-            <span class="tag-pill" id="modalCategory"></span>
-            <span class="modal-year" id="modalYear"></span>
+        <!-- Branded header strip with project cover thumbnail -->
+        <div class="modal-branded-header" id="modalBrandedHeader">
+          <div class="modal-cover-thumb" id="modalVisual"></div>
+          <div class="modal-title-block">
+            <div class="modal-meta-row">
+              <span class="tag-pill" id="modalCategory"></span>
+              <span class="modal-year" id="modalYear"></span>
+            </div>
+            <h2 class="modal-title" id="modalTitle"></h2>
+            <p class="modal-subtitle" id="modalSubtitle"></p>
           </div>
-          <h2 class="modal-title" id="modalTitle"></h2>
-          <p class="modal-subtitle" id="modalSubtitle"></p>
         </div>
 
+        <!-- Info grid: description + sidebar -->
         <div class="modal-info-grid">
           <div class="modal-description">
             <h3 data-i18n="modalOverviewHeading">Project Overview</h3>
@@ -465,6 +469,7 @@
           </aside>
         </div>
 
+        <!-- Gallery -->
         <div class="modal-gallery" id="modalGallery"></div>
       </div>
     </div>

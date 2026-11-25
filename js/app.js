@@ -258,6 +258,12 @@
     els.modalRole.textContent = content.role;
     els.modalDeliverables.textContent = content.deliverables;
 
+    // Apply project brand color to header
+    const header = document.getElementById("modalBrandedHeader");
+    if (header) {
+      header.style.background = `linear-gradient(135deg, ${project.bg}08, ${project.bg}04)`;
+    }
+
     els.modalHighlights.innerHTML = (content.highlights || [])
       .map((item) => `<span>${item}</span>`)
       .join("");
@@ -275,6 +281,10 @@
       els.modalGallery.hidden = true;
       els.modalGallery.innerHTML = "";
     }
+
+    // Scroll modal to top on project switch
+    const body = document.getElementById("modalBody");
+    if (body) body.scrollTop = 0;
   }
 
   function openProjectModal(projectId) {
