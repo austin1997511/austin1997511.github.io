@@ -213,22 +213,14 @@
 
   <div class="toast" id="toast"></div>
 
+  <script src="js/projects.js"></script>
   <script>
     // Load projects data
     let projects = [];
     let editingIndex = -1;
 
-    async function loadProjects() {
-      try {
-        const resp = await fetch("js/projects.js?" + Date.now());
-        const text = await resp.text();
-        const match = text.match(/window\.PORTFOLIO_PROJECTS\s*=\s*(\[[\s\S]*\]);?\s*$/);
-        if (match) {
-          projects = new Function("return " + match[1])();
-        }
-      } catch (e) {
-        console.error("Failed to load projects:", e);
-      }
+    function loadProjects() {
+      projects = JSON.parse(JSON.stringify(window.PORTFOLIO_PROJECTS || []));
       renderList();
     }
 
