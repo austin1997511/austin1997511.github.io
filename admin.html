@@ -3,8 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>xiudan Portfolio 本機管理後台</title>
+  <title>xiudan Studio 本機管理後台</title>
   <link rel="icon" type="image/png" href="assets/brand/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@400;500;700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400;600;700&family=Outfit:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@500;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #faf9f6; --surface: #fff; --border: #e4e0d8;
@@ -12,19 +15,30 @@
       --radius: 12px;
     }
     * { box-sizing: border-box; margin: 0; }
-    body { font-family: -apple-system, "Noto Sans TC", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; }
-    .admin-header { position: sticky; top: 0; z-index: 10; background: rgba(250,249,246,.95); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-    .admin-header h1 { font-size: 1.1rem; display: flex; align-items: center; gap: 10px; }
-    .admin-header h1 img { height: 20px; }
-    .admin-header h1 span { color: var(--muted); font-weight: 400; font-size: 0.85rem; }
+    body { font-family: -apple-system, "Noto Sans TC", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; padding-bottom: 80px; }
+    .admin-header { position: sticky; top: 0; z-index: 100; background: rgba(250,249,246,.95); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .admin-header h1 { font-size: 1.05rem; display: flex; align-items: center; gap: 10px; font-weight: 700; }
+    .admin-header h1 img { height: 22px; }
+    .admin-header h1 span { color: var(--muted); font-weight: 400; font-size: 0.8rem; }
+    .header-nav { display: flex; gap: 6px; background: var(--surface); padding: 4px; border-radius: 999px; border: 1px solid var(--border); }
+    .header-nav-btn { padding: 6px 14px; border-radius: 999px; border: 0; background: transparent; font: inherit; font-size: 0.84rem; font-weight: 600; color: var(--muted); cursor: pointer; transition: all .15s; }
+    .header-nav-btn.active { background: var(--ink); color: #fff; }
     .btn-row { display: flex; gap: 8px; }
-    .btn { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all .15s; }
+    .btn { padding: 7px 15px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); font: inherit; font-size: 0.84rem; font-weight: 600; cursor: pointer; transition: all .15s; display: inline-flex; align-items: center; gap: 6px; }
     .btn:hover { border-color: var(--ink); }
     .btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
     .btn-accent:hover { background: #df1f1f; }
-    .container { max-width: 960px; margin: 0 auto; padding: 24px; }
-    .status-bar { margin-bottom: 20px; padding: 10px 16px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 0.85rem; color: var(--muted); }
+    .container { max-width: 1000px; margin: 0 auto; padding: 24px; }
+
+    /* Section Views */
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    /* Status Bar */
+    .status-bar { margin-bottom: 20px; padding: 12px 18px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 0.85rem; color: var(--muted); }
     .status-bar .count { font-weight: 700; color: var(--ink); }
+
+    /* Projects List */
     .project-list { display: grid; gap: 10px; }
     .project-row { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 18px; display: grid; grid-template-columns: 36px 80px 1fr auto; gap: 14px; align-items: center; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
     .project-row:hover { border-color: var(--accent); box-shadow: 0 2px 8px rgba(252,50,50,.08); }
@@ -41,35 +55,57 @@
     .pill-cat { background: rgba(252,50,50,.1); color: var(--accent); }
     .pill-year { background: var(--bg); border: 1px solid var(--border); color: var(--muted); }
 
-    /* Editor Panel */
-    .editor-panel { display: none; margin-top: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+    /* Editor Panels */
+    .editor-panel { display: none; margin-top: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.04); }
     .editor-panel.is-open { display: block; }
     .editor-panel h2 { font-size: 1.1rem; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
-    .editor-tabs { display: flex; gap: 6px; margin-bottom: 20px; }
+    .editor-tabs { display: flex; gap: 6px; margin-bottom: 20px; flex-wrap: wrap; }
     .editor-tab { padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); font-size: 0.82rem; font-weight: 600; cursor: pointer; }
     .editor-tab.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
     .field-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
     .field { display: grid; gap: 4px; }
     .field-full { grid-column: 1 / -1; }
     .field label { font-size: 0.78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
     .field input, .field textarea, .field select { width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; font: inherit; font-size: 0.9rem; background: var(--bg); }
     .field textarea { min-height: 80px; resize: vertical; }
-    .field input:focus, .field textarea:focus { outline: 2px solid rgba(252,50,50,.2); border-color: var(--accent); }
+    .field input:focus, .field textarea:focus, .field select:focus { outline: 2px solid rgba(252,50,50,.2); border-color: var(--accent); }
 
+    /* Media */
     .cover-upload { grid-column: 1 / -1; border: 2px dashed var(--border); border-radius: var(--radius); padding: 24px; text-align: center; cursor: pointer; transition: border-color .15s; }
     .cover-upload:hover, .cover-upload.dragover { border-color: var(--accent); background: #fffafa; }
     .cover-upload p { font-size: 0.88rem; color: var(--muted); }
     .cover-upload strong { color: var(--accent); }
-
-    .gallery-upload { grid-column: 1 / -1; }
     .gallery-preview { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .gallery-preview .gal-item { width: 100px; height: 70px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); position: relative; }
     .gallery-preview .gal-item img { width: 100%; height: 100%; object-fit: cover; }
     .gallery-preview .gal-item .gal-remove { position: absolute; top: 2px; right: 2px; width: 20px; height: 20px; border-radius: 50%; background: rgba(0,0,0,.7); color: #fff; font-size: 0.7rem; border: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 
-    .editor-actions { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; gap: 10px; }
+    /* Typography & Styles View */
+    .preset-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 24px; }
+    .preset-card { background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius); padding: 18px; cursor: pointer; transition: all .2s; }
+    .preset-card:hover { border-color: var(--ink); transform: translateY(-2px); }
+    .preset-card.active { border-color: var(--accent); background: #fffafa; }
+    .preset-card h4 { font-size: 0.95rem; margin-bottom: 4px; }
+    .preset-card p { font-size: 0.78rem; color: var(--muted); }
+    .preset-sample { margin-top: 10px; font-size: 1.15rem; line-height: 1.1; }
 
-    .toast { position: fixed; bottom: 20px; right: 20px; padding: 12px 20px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 0.88rem; font-weight: 500; z-index: 100; display: none; }
+    .style-control-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 24px; }
+    .style-control-panel h3 { font-size: 1rem; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+
+    /* Live Preview Box */
+    .live-preview-box { background: var(--bg); border: 2px dashed var(--border); border-radius: var(--radius); padding: 36px 32px; margin-top: 24px; text-align: left; }
+    .live-preview-box .preview-badge { display: inline-block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: .08em; padding: 4px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); margin-bottom: 14px; }
+    .live-preview-box h2.preview-title { font-size: clamp(1.8rem, 3.5vw, 2.8rem); line-height: 1.1; margin-bottom: 14px; }
+    .live-preview-box p.preview-lead { font-size: 0.95rem; color: var(--muted); max-width: 65ch; line-height: 1.6; }
+
+    /* Site Copy Sections */
+    .copy-section-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 24px; margin-bottom: 16px; }
+    .copy-section-card h3 { font-size: 0.98rem; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+
+    .editor-actions { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; gap: 10px; }
+
+    .toast { position: fixed; bottom: 20px; right: 20px; padding: 12px 22px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 0.88rem; font-weight: 500; z-index: 1000; display: none; box-shadow: 0 10px 30px rgba(0,0,0,.2); }
     .toast.show { display: block; }
   </style>
 </head>
@@ -77,154 +113,536 @@
   <header class="admin-header">
     <h1>
       <img src="assets/brand/xiudan-logo.png" alt="xiudan" onerror="this.style.display='none'" />
-      Portfolio 本機管理後台
-      <span>29 Projects · EN / 繁中</span>
+      Studio 管理後台
+      <span>Live Config · EN / 繁中</span>
     </h1>
+
+    <nav class="header-nav" role="tablist">
+      <button class="header-nav-btn active" data-view="projects">🗂️ 專案作品 (29)</button>
+      <button class="header-nav-btn" data-view="copy">✍️ 全站文案編輯</button>
+      <button class="header-nav-btn" data-view="typography">🎨 字型與風格</button>
+    </nav>
+
     <div class="btn-row">
       <button class="btn" id="btnPreview" onclick="window.open('index.html','_blank')">🔍 預覽網站</button>
-      <button class="btn btn-accent" id="btnExport">💾 匯出 projects.js</button>
+      <button class="btn btn-accent" id="btnTopSave">💾 儲存並套用</button>
     </div>
   </header>
 
   <div class="container">
-    <div class="status-bar">
-      <span>共 <span class="count" id="totalCount">0</span> 件作品 · 拖拉圖片至專案可快速設定封面</span>
-      <span id="lastSaved"></span>
-    </div>
-
-    <div class="project-list" id="projectList"></div>
-
-    <div class="editor-panel" id="editorPanel">
-      <h2 id="editorTitle">編輯專案</h2>
-
-      <div class="editor-tabs">
-        <button class="editor-tab active" data-tab="en">English</button>
-        <button class="editor-tab" data-tab="zh">繁體中文</button>
-        <button class="editor-tab" data-tab="meta">專案設定</button>
-        <button class="editor-tab" data-tab="media">圖片管理</button>
+    <!-- VIEW 1: PROJECTS -->
+    <section class="view-section active" id="view-projects">
+      <div class="status-bar">
+        <span>共 <span class="count" id="totalCount">0</span> 件專案 · 點擊任一項目即可進入編輯</span>
+        <button class="btn" id="btnExportProjects">📥 匯出 projects.js</button>
       </div>
 
-      <!-- EN fields -->
-      <div class="tab-content" data-tab-content="en">
-        <div class="field-grid">
-          <div class="field"><label>Title</label><input id="en_title" /></div>
-          <div class="field"><label>Subtitle</label><input id="en_subtitle" /></div>
-          <div class="field"><label>Client</label><input id="en_client" /></div>
-          <div class="field"><label>Role</label><input id="en_role" /></div>
-          <div class="field field-full"><label>Deliverables</label><input id="en_deliverables" /></div>
-          <div class="field field-full"><label>Summary</label><textarea id="en_summary"></textarea></div>
-          <div class="field field-full"><label>Highlights (comma separated)</label><input id="en_highlights" /></div>
+      <div class="project-list" id="projectList"></div>
+
+      <div class="editor-panel" id="editorPanel">
+        <h2 id="editorTitle">編輯專案</h2>
+
+        <div class="editor-tabs">
+          <button class="editor-tab active" data-tab="en">English</button>
+          <button class="editor-tab" data-tab="zh">繁體中文</button>
+          <button class="editor-tab" data-tab="meta">專案設定</button>
+          <button class="editor-tab" data-tab="media">圖片管理</button>
+        </div>
+
+        <div class="tab-content" data-tab-content="en">
+          <div class="field-grid">
+            <div class="field"><label>Title</label><input id="en_title" /></div>
+            <div class="field"><label>Subtitle</label><input id="en_subtitle" /></div>
+            <div class="field"><label>Client</label><input id="en_client" /></div>
+            <div class="field"><label>Role</label><input id="en_role" /></div>
+            <div class="field field-full"><label>Deliverables</label><input id="en_deliverables" /></div>
+            <div class="field field-full"><label>Summary</label><textarea id="en_summary"></textarea></div>
+            <div class="field field-full"><label>Highlights (comma separated)</label><input id="en_highlights" /></div>
+          </div>
+        </div>
+
+        <div class="tab-content" data-tab-content="zh" style="display:none">
+          <div class="field-grid">
+            <div class="field"><label>標題</label><input id="zh_title" /></div>
+            <div class="field"><label>副標</label><input id="zh_subtitle" /></div>
+            <div class="field"><label>客戶</label><input id="zh_client" /></div>
+            <div class="field"><label>擔任角色</label><input id="zh_role" /></div>
+            <div class="field field-full"><label>設計項目</label><input id="zh_deliverables" /></div>
+            <div class="field field-full"><label>專案描述</label><textarea id="zh_summary"></textarea></div>
+            <div class="field field-full"><label>亮點標籤（逗號分隔）</label><input id="zh_highlights" /></div>
+          </div>
+        </div>
+
+        <div class="tab-content" data-tab-content="meta" style="display:none">
+          <div class="field-grid">
+            <div class="field"><label>Project ID</label><input id="meta_id" readonly /></div>
+            <div class="field"><label>Year</label><input id="meta_year" /></div>
+            <div class="field">
+              <label>Category</label>
+              <select id="meta_category">
+                <option value="branding">Brand Identity</option>
+                <option value="packaging">Packaging & Print</option>
+                <option value="key-visual">Key Visual & Event</option>
+                <option value="web">Web & Digital</option>
+              </select>
+            </div>
+            <div class="field"><label>Featured</label>
+              <select id="meta_featured">
+                <option value="false">No</option>
+                <option value="true">Yes (首頁精選)</option>
+              </select>
+            </div>
+            <div class="field"><label>Cover Background Color</label><input type="color" id="meta_bg" /></div>
+            <div class="field"><label>Cover Text Color</label><input type="color" id="meta_fg" /></div>
+            <div class="field"><label>Cover Accent Color</label><input type="color" id="meta_accent" /></div>
+            <div class="field">
+              <label>SVG Motif</label>
+              <select id="meta_motif">
+                <option value="butterfly">Butterfly</option>
+                <option value="horizon">Horizon</option>
+                <option value="clover">Clover</option>
+                <option value="pixel">Pixel</option>
+                <option value="polka">Polka</option>
+                <option value="seal">Seal</option>
+                <option value="stage">Stage</option>
+                <option value="skyline">Skyline</option>
+                <option value="tech-grid">Tech Grid</option>
+                <option value="brush">Brush</option>
+                <option value="box">Box</option>
+                <option value="editorial">Editorial</option>
+                <option value="card-stack">Card Stack</option>
+                <option value="minimal-frame">Minimal Frame</option>
+                <option value="coin">Coin</option>
+                <option value="neon-type">Neon Type</option>
+                <option value="totem">Totem</option>
+                <option value="browser">Browser</option>
+                <option value="poster-4">Poster Series</option>
+                <option value="neon-grid">Neon Grid</option>
+                <option value="menu-spread">Menu Spread</option>
+                <option value="festival-light">Festival Light</option>
+                <option value="rabbit">Rabbit</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-content" data-tab-content="media" style="display:none">
+          <div class="field-grid">
+            <div class="cover-upload" id="coverUpload">
+              <p>拖拉封面圖至此區域，或<strong>點擊選擇檔案</strong></p>
+              <p style="font-size:.78rem; margin-top:4px;">建議寬度 1200–1600px · JPG 品質 80% · 150–400KB</p>
+              <input type="file" id="coverFile" accept="image/*" style="display:none" />
+            </div>
+            <div class="field field-full" id="coverPreview" style="display:none">
+              <label>目前封面</label>
+              <img id="coverPreviewImg" style="max-width:300px; border-radius:8px; border:1px solid var(--border); margin-top:4px;" />
+            </div>
+            <div class="gallery-upload field-full">
+              <label>Gallery 多圖畫廊</label>
+              <p style="font-size:.82rem; color:var(--muted); margin:4px 0 8px;">選擇多張圖片加入路徑，Modal 彈窗會自動雙欄排列顯示</p>
+              <input type="file" id="galleryFiles" accept="image/*" multiple />
+              <div class="gallery-preview" id="galleryPreview"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="editor-actions">
+          <button class="btn" id="btnCancel">取消</button>
+          <button class="btn btn-accent" id="btnSaveProject">✓ 儲存專案</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: SITE COPY -->
+    <section class="view-section" id="view-copy">
+      <div class="status-bar">
+        <span>編輯全站中英文案 · 即時儲存至本機，並可直接匯出 `i18n.js`</span>
+        <div style="display:flex; gap:8px;">
+          <div class="header-nav" style="padding:2px;">
+            <button class="header-nav-btn active" id="btnCopyLangEn" onclick="switchCopyLang('en')">English</button>
+            <button class="header-nav-btn" id="btnCopyLangZh" onclick="switchCopyLang('zh')">繁體中文</button>
+          </div>
+          <button class="btn btn-accent" id="btnExportI18n">📥 匯出 i18n.js</button>
         </div>
       </div>
 
-      <!-- ZH fields -->
-      <div class="tab-content" data-tab-content="zh" style="display:none">
+      <!-- Hero Section Copy -->
+      <div class="copy-section-card">
+        <h3>🌟 首頁 Hero 主視覺</h3>
         <div class="field-grid">
-          <div class="field"><label>標題</label><input id="zh_title" /></div>
-          <div class="field"><label>副標</label><input id="zh_subtitle" /></div>
-          <div class="field"><label>客戶</label><input id="zh_client" /></div>
-          <div class="field"><label>擔任角色</label><input id="zh_role" /></div>
-          <div class="field field-full"><label>設計項目</label><input id="zh_deliverables" /></div>
-          <div class="field field-full"><label>專案描述</label><textarea id="zh_summary"></textarea></div>
-          <div class="field field-full"><label>亮點標籤（逗號分隔）</label><input id="zh_highlights" /></div>
+          <div class="field field-full"><label>上方狀態標籤 (heroBadge)</label><input id="copy_heroBadge" /></div>
+          <div class="field field-full"><label>主標題 (heroTitle)</label><textarea id="copy_heroTitle" style="min-height:60px;"></textarea></div>
+          <div class="field field-full"><label>簡介引言 (heroLead)</label><textarea id="copy_heroLead"></textarea></div>
+          <div class="field"><label>按鈕 1 文案 (heroCtaWork)</label><input id="copy_heroCtaWork" /></div>
+          <div class="field"><label>按鈕 2 文案 (heroCtaContact)</label><input id="copy_heroCtaContact" /></div>
+        </div>
+        <div class="field-grid" style="margin-top:14px; padding-top:14px; border-top:1px dashed var(--border);">
+          <div class="field"><label>指標 1 標籤 (metricProjectsLabel)</label><input id="copy_metricProjectsLabel" /></div>
+          <div class="field"><label>指標 2 標籤 (metricAwardLabel)</label><input id="copy_metricAwardLabel" /></div>
+          <div class="field"><label>指標 2 內容 (metricAwardValue)</label><input id="copy_metricAwardValue" /></div>
+          <div class="field"><label>指標 3 標籤 (metricClientsLabel)</label><input id="copy_metricClientsLabel" /></div>
+          <div class="field"><label>指標 3 內容 (metricClientsValue)</label><input id="copy_metricClientsValue" /></div>
+          <div class="field"><label>指標 4 標籤 (metricRemoteLabel)</label><input id="copy_metricRemoteLabel" /></div>
+          <div class="field"><label>指標 4 內容 (metricRemoteValue)</label><input id="copy_metricRemoteValue" /></div>
         </div>
       </div>
 
-      <!-- Meta fields -->
-      <div class="tab-content" data-tab-content="meta" style="display:none">
+      <!-- Clients Strip -->
+      <div class="copy-section-card">
+        <h3>🏢 合作單位名單 Clients</h3>
         <div class="field-grid">
-          <div class="field"><label>Project ID</label><input id="meta_id" readonly /></div>
-          <div class="field"><label>Year</label><input id="meta_year" /></div>
+          <div class="field field-full"><label>合作單位說明標籤 (clientsLabel)</label><input id="copy_clientsLabel" /></div>
+          <div class="field field-full"><label>合作單位名稱（每行一個）</label><textarea id="copy_clientsItems" style="min-height:120px;"></textarea></div>
+        </div>
+      </div>
+
+      <!-- Featured & Archive Section Titles -->
+      <div class="copy-section-card">
+        <h3>🎯 作品區塊標題與分類名稱</h3>
+        <div class="field-grid">
+          <div class="field"><label>精選區眉標 (featuredEyebrow)</label><input id="copy_featuredEyebrow" /></div>
+          <div class="field"><label>精選區標題 (featuredTitle)</label><input id="copy_featuredTitle" /></div>
+          <div class="field field-full"><label>精選區說明 (featuredDesc)</label><textarea id="copy_featuredDesc" style="min-height:50px;"></textarea></div>
+          <div class="field"><label>索引區眉標 (archiveEyebrow)</label><input id="copy_archiveEyebrow" /></div>
+          <div class="field"><label>索引區標題 (archiveTitle)</label><input id="copy_archiveTitle" /></div>
+          <div class="field"><label>分類：品牌識別 (filterBranding)</label><input id="copy_filterBranding" /></div>
+          <div class="field"><label>分類：包裝印刷 (filterPackaging)</label><input id="copy_filterPackaging" /></div>
+          <div class="field"><label>分類：主視覺活動 (filterKeyVisual)</label><input id="copy_filterKeyVisual" /></div>
+          <div class="field"><label>分類：網頁數位 (filterWeb)</label><input id="copy_filterWeb" /></div>
+        </div>
+      </div>
+
+      <!-- Services & Process Copy -->
+      <div class="copy-section-card">
+        <h3>💼 服務項目與合作流程 Services & Process</h3>
+        <div class="field-grid">
+          <div class="field"><label>服務區眉標 (servicesEyebrow)</label><input id="copy_servicesEyebrow" /></div>
+          <div class="field"><label>服務區標題 (servicesTitle)</label><input id="copy_servicesTitle" /></div>
+          <div class="field field-full"><label>服務區說明 (servicesDesc)</label><textarea id="copy_servicesDesc" style="min-height:50px;"></textarea></div>
+          
+          <div class="field"><label>服務 01 標題 (srv1Title)</label><input id="copy_srv1Title" /></div>
+          <div class="field"><label>服務 01 描述 (srv1Desc)</label><input id="copy_srv1Desc" /></div>
+          <div class="field"><label>服務 02 標題 (srv2Title)</label><input id="copy_srv2Title" /></div>
+          <div class="field"><label>服務 02 描述 (srv2Desc)</label><input id="copy_srv2Desc" /></div>
+          <div class="field"><label>服務 03 標題 (srv3Title)</label><input id="copy_srv3Title" /></div>
+          <div class="field"><label>服務 03 描述 (srv3Desc)</label><input id="copy_srv3Desc" /></div>
+          <div class="field"><label>服務 04 標題 (srv4Title)</label><input id="copy_srv4Title" /></div>
+          <div class="field"><label>服務 04 描述 (srv4Desc)</label><input id="copy_srv4Desc" /></div>
+
+          <div class="field field-full" style="padding-top:10px; border-top:1px dashed var(--border);"><label>流程大標 (processHeading)</label><input id="copy_processHeading" /></div>
+          <div class="field"><label>步驟 01 標題 (proc1Title)</label><input id="copy_proc1Title" /></div>
+          <div class="field"><label>步驟 01 描述 (proc1Desc)</label><input id="copy_proc1Desc" /></div>
+          <div class="field"><label>步驟 02 標題 (proc2Title)</label><input id="copy_proc2Title" /></div>
+          <div class="field"><label>步驟 02 描述 (proc2Desc)</label><input id="copy_proc2Desc" /></div>
+          <div class="field"><label>步驟 03 標題 (proc3Title)</label><input id="copy_proc3Title" /></div>
+          <div class="field"><label>步驟 03 描述 (proc3Desc)</label><input id="copy_proc3Desc" /></div>
+          <div class="field"><label>步驟 04 標題 (proc4Title)</label><input id="copy_proc4Title" /></div>
+          <div class="field"><label>步驟 04 描述 (proc4Desc)</label><input id="copy_proc4Desc" /></div>
+        </div>
+      </div>
+
+      <!-- About Copy -->
+      <div class="copy-section-card">
+        <h3>👤 關於我 About</h3>
+        <div class="field-grid">
+          <div class="field"><label>區塊眉標 (aboutEyebrow)</label><input id="copy_aboutEyebrow" /></div>
+          <div class="field"><label>區塊大標 (aboutTitle)</label><input id="copy_aboutTitle" /></div>
+          <div class="field field-full"><label>自介第一段 (aboutBio1)</label><textarea id="copy_aboutBio1"></textarea></div>
+          <div class="field field-full"><label>自介第二段 (aboutBio2)</label><textarea id="copy_aboutBio2"></textarea></div>
+          <div class="field"><label>設計師姓名 (aboutNameValue)</label><input id="copy_aboutNameValue" /></div>
+          <div class="field"><label>所在城市 (aboutLocationValue)</label><input id="copy_aboutLocationValue" /></div>
+          <div class="field"><label>團隊名稱 (aboutStudioValue)</label><input id="copy_aboutStudioValue" /></div>
+          <div class="field"><label>獲獎紀錄 (aboutAwardItem)</label><input id="copy_aboutAwardItem" /></div>
+          <div class="field field-full"><label>學歷背景 (aboutEduItem)</label><input id="copy_aboutEduItem" /></div>
+        </div>
+      </div>
+
+      <!-- Contact Copy -->
+      <div class="copy-section-card">
+        <h3>✉️ 聯絡洽談 Contact</h3>
+        <div class="field-grid">
+          <div class="field"><label>區塊眉標 (contactEyebrow)</label><input id="copy_contactEyebrow" /></div>
+          <div class="field"><label>區塊大標 (contactTitle)</label><input id="copy_contactTitle" /></div>
+          <div class="field field-full"><label>區塊描述 (contactDesc)</label><textarea id="copy_contactDesc"></textarea></div>
+          <div class="field"><label>表單按鈕文案 (formSubmitBtn)</label><input id="copy_formSubmitBtn" /></div>
+          <div class="field"><label>複製簡報按鈕 (formCopyBtn)</label><input id="copy_formCopyBtn" /></div>
+          <div class="field field-full"><label>頁尾版權文字 (footerCopy)</label><input id="copy_footerCopy" /></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: TYPOGRAPHY & STYLES -->
+    <section class="view-section" id="view-typography">
+      <div class="status-bar">
+        <span>字型與視覺風格調校 · 即時預覽效果，並可匯出 `site-config.js`</span>
+        <button class="btn btn-accent" id="btnExportConfig">📥 匯出 site-config.js</button>
+      </div>
+
+      <!-- Style Presets -->
+      <h3 style="font-size:1rem; margin-bottom:12px;">🌟 一鍵風格套裝 (Style Presets)</h3>
+      <div class="preset-cards">
+        <div class="preset-card active" data-preset="contemporary">
+          <h4>當代工作室 Contemporary</h4>
+          <p>Instrument Serif + Plus Jakarta</p>
+          <div class="preset-sample" style="font-family:'Instrument Serif', serif;">Brand Identity &amp; Craft</div>
+        </div>
+        <div class="preset-card" data-preset="minimal-swiss">
+          <h4>極簡瑞士風 Minimal Swiss</h4>
+          <p>Inter + Plus Jakarta (全無襯線)</p>
+          <div class="preset-sample" style="font-family:'Inter', sans-serif; font-weight:700; letter-spacing:-0.03em;">Brand Identity &amp; Craft</div>
+        </div>
+        <div class="preset-card" data-preset="editorial-luxury">
+          <h4>典雅奢華風 Editorial Luxury</h4>
+          <p>Cormorant Garamond + Outfit</p>
+          <div class="preset-sample" style="font-family:'Cormorant Garamond', serif; font-style:italic;">Brand Identity &amp; Craft</div>
+        </div>
+        <div class="preset-card" data-preset="avant-garde">
+          <h4>前衛科技風 Avant-Garde</h4>
+          <p>Space Grotesk + Inter</p>
+          <div class="preset-sample" style="font-family:'Space Grotesk', sans-serif; font-weight:600;">Brand Identity &amp; Craft</div>
+        </div>
+        <div class="preset-card" data-preset="cultural-serif">
+          <h4>東方藝文風 Cultural Serif</h4>
+          <p>Noto Serif TC + Noto Sans TC</p>
+          <div class="preset-sample" style="font-family:'Noto Serif TC', serif; font-weight:600;">品牌識別・文化敘事</div>
+        </div>
+        <div class="preset-card" data-preset="bold-designer">
+          <h4>大膽設計師風 Bold Designer</h4>
+          <p>Syne + DM Sans</p>
+          <div class="preset-sample" style="font-family:'Syne', sans-serif; font-weight:800; letter-spacing:-0.02em;">Brand Identity &amp; Craft</div>
+        </div>
+      </div>
+
+      <!-- Detailed Font Picker -->
+      <div class="style-control-panel">
+        <h3>
+          <span>自訂字型與排版參數</span>
+          <button class="btn" id="btnResetTypo" style="font-size:0.75rem;">重設為預設</button>
+        </h3>
+        <div class="field-grid">
           <div class="field">
-            <label>Category</label>
-            <select id="meta_category">
-              <option value="branding">Brand Identity</option>
-              <option value="packaging">Packaging & Print</option>
-              <option value="key-visual">Key Visual & Event</option>
-              <option value="web">Web & Digital</option>
+            <label>英文標題字型 (Heading Font EN)</label>
+            <select id="typo_headingFontEn">
+              <option value="Instrument Serif">Instrument Serif (精緻藝術襯線)</option>
+              <option value="Playfair Display">Playfair Display (經典時尚襯線)</option>
+              <option value="Cormorant Garamond">Cormorant Garamond (古典文藝襯線)</option>
+              <option value="Cinzel">Cinzel (古羅馬典雅雕刻體)</option>
+              <option value="Plus Jakarta Sans">Plus Jakarta Sans (現代俐落黑體)</option>
+              <option value="Inter">Inter (國際極簡黑體)</option>
+              <option value="Space Grotesk">Space Grotesk (前衛科技幾何)</option>
+              <option value="Syne">Syne (新銳大膽設計體)</option>
+              <option value="Outfit">Outfit (圓融摩登黑體)</option>
+              <option value="DM Sans">DM Sans (簡潔排版無襯線)</option>
             </select>
           </div>
-          <div class="field"><label>Featured</label>
-            <select id="meta_featured">
-              <option value="false">No</option>
-              <option value="true">Yes (首頁精選)</option>
-            </select>
-          </div>
-          <div class="field"><label>Cover Background Color</label><input type="color" id="meta_bg" /></div>
-          <div class="field"><label>Cover Text Color</label><input type="color" id="meta_fg" /></div>
-          <div class="field"><label>Cover Accent Color</label><input type="color" id="meta_accent" /></div>
+
           <div class="field">
-            <label>SVG Motif</label>
-            <select id="meta_motif">
-              <option value="butterfly">Butterfly</option>
-              <option value="horizon">Horizon</option>
-              <option value="clover">Clover</option>
-              <option value="pixel">Pixel</option>
-              <option value="polka">Polka</option>
-              <option value="seal">Seal</option>
-              <option value="stage">Stage</option>
-              <option value="skyline">Skyline</option>
-              <option value="tech-grid">Tech Grid</option>
-              <option value="brush">Brush</option>
-              <option value="box">Box</option>
-              <option value="editorial">Editorial</option>
-              <option value="card-stack">Card Stack</option>
-              <option value="minimal-frame">Minimal Frame</option>
-              <option value="coin">Coin</option>
-              <option value="neon-type">Neon Type</option>
-              <option value="totem">Totem</option>
-              <option value="browser">Browser</option>
-              <option value="poster-4">Poster Series</option>
-              <option value="neon-grid">Neon Grid</option>
-              <option value="menu-spread">Menu Spread</option>
-              <option value="festival-light">Festival Light</option>
-              <option value="rabbit">Rabbit</option>
+            <label>中文標題字型 (Heading Font ZH)</label>
+            <select id="typo_headingFontZh">
+              <option value="Noto Sans TC">Noto Sans TC (思源黑體 - 乾淨俐落)</option>
+              <option value="Noto Serif TC">Noto Serif TC (思源宋體 - 文藝優雅)</option>
+              <option value="-apple-system, sans-serif">Apple PingFang TC (蘋方體)</option>
             </select>
           </div>
+
+          <div class="field">
+            <label>內文字型 (Body Font)</label>
+            <select id="typo_bodyFont">
+              <option value="Plus Jakarta Sans">Plus Jakarta Sans</option>
+              <option value="Inter">Inter</option>
+              <option value="DM Sans">DM Sans</option>
+              <option value="Outfit">Outfit</option>
+              <option value="Space Grotesk">Space Grotesk</option>
+              <option value="Noto Sans TC">Noto Sans TC</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>大標題字重 (Font Weight)</label>
+            <select id="typo_headingWeight">
+              <option value="300">300 (細體 Light)</option>
+              <option value="400">400 (常規 Regular)</option>
+              <option value="500">500 (中黑 Medium)</option>
+              <option value="600">600 (半粗 Semi-Bold)</option>
+              <option value="700">700 (粗體 Bold)</option>
+              <option value="800">800 (特粗 Extra-Bold)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>標題字距 (Letter Spacing)</label>
+            <select id="typo_headingLetterSpacing">
+              <option value="-0.04em">-0.04em (極緊湊 Tightest)</option>
+              <option value="-0.025em">-0.025em (微緊湊 Tight - 預設)</option>
+              <option value="0em">0em (標準 Normal)</option>
+              <option value="0.04em">+0.04em (微寬鬆 Wide)</option>
+              <option value="0.08em">+0.08em (寬鬆 Widest)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>標題字母大小寫 (Text Transform)</label>
+            <select id="typo_headingTransform">
+              <option value="none">none (維持原狀)</option>
+              <option value="uppercase">UPPERCASE (全部大寫)</option>
+              <option value="capitalize">Capitalize (字首大寫)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>品牌強調色 (Accent Color)</label>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <input type="color" id="theme_accentColor" style="width:50px; height:38px; padding:2px;" />
+              <input type="text" id="theme_accentColorText" style="flex:1;" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>背景基色 (Background Color)</label>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <input type="color" id="theme_bgColor" style="width:50px; height:38px; padding:2px;" />
+              <input type="text" id="theme_bgColorText" style="flex:1;" />
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- Media fields -->
-      <div class="tab-content" data-tab-content="media" style="display:none">
-        <div class="field-grid">
-          <div class="cover-upload" id="coverUpload">
-            <p>拖拉封面圖至此區域，或<strong>點擊選擇檔案</strong></p>
-            <p style="font-size:.78rem; margin-top:4px;">建議寬度 1200–1600px · JPG 品質 80% · 150–400KB</p>
-            <input type="file" id="coverFile" accept="image/*" style="display:none" />
-          </div>
-          <div class="field field-full" id="coverPreview" style="display:none">
-            <label>目前封面</label>
-            <img id="coverPreviewImg" style="max-width:300px; border-radius:8px; border:1px solid var(--border); margin-top:4px;" />
-          </div>
-          <div class="gallery-upload field-full">
-            <label>Gallery 多圖畫廊</label>
-            <p style="font-size:.82rem; color:var(--muted); margin:4px 0 8px;">拖拉或選擇多張圖片，Modal 彈窗會自動排列顯示</p>
-            <input type="file" id="galleryFiles" accept="image/*" multiple />
-            <div class="gallery-preview" id="galleryPreview"></div>
-          </div>
+      <!-- Live Preview -->
+      <div class="live-preview-box" id="livePreviewBox">
+        <span class="preview-badge" id="previewBadge">Available for Commissions · Taipei</span>
+        <h2 class="preview-title" id="previewTitle">Brand identity, packaging &amp; visual systems crafted for ambitious teams worldwide.</h2>
+        <p class="preview-lead" id="previewLead">I’m Austin Huang (黃脩淳 / xiudan), an independent graphic and brand designer helping startups, hospitality brands, and cultural institutions translate ideas into memorable visual identities.</p>
+        <div style="margin-top:20px; display:flex; gap:10px;">
+          <button class="btn btn-accent" id="previewBtn">Explore Selected Work</button>
+          <button class="btn">Discuss a Project</button>
         </div>
       </div>
-
-      <div class="editor-actions">
-        <button class="btn" id="btnCancel">取消</button>
-        <button class="btn btn-accent" id="btnSave">✓ 儲存變更</button>
-      </div>
-    </div>
+    </section>
   </div>
 
   <div class="toast" id="toast"></div>
 
+  <!-- Load site data scripts directly -->
+  <script src="js/site-config.js"></script>
+  <script src="js/i18n.js"></script>
   <script src="js/projects.js"></script>
-  <script>
-    // Load projects data
-    let projects = [];
-    let editingIndex = -1;
 
-    function loadProjects() {
+  <script>
+    // State
+    let projects = [];
+    let i18nData = {};
+    let siteConfig = {};
+    let editingIndex = -1;
+    let currentCopyLang = "zh";
+
+    // Presets Definition
+    const PRESETS = {
+      "contemporary": {
+        headingFontEn: "Instrument Serif",
+        headingFontZh: "Noto Sans TC",
+        bodyFont: "Plus Jakarta Sans",
+        headingLetterSpacing: "-0.025em",
+        headingLineHeight: "1.08",
+        headingWeight: "400",
+        headingTransform: "none",
+        accentColor: "#FC3232",
+        bgColor: "#FAF9F6"
+      },
+      "minimal-swiss": {
+        headingFontEn: "Inter",
+        headingFontZh: "Noto Sans TC",
+        bodyFont: "Plus Jakarta Sans",
+        headingLetterSpacing: "-0.035em",
+        headingLineHeight: "1.05",
+        headingWeight: "700",
+        headingTransform: "none",
+        accentColor: "#FC3232",
+        bgColor: "#FFFFFF"
+      },
+      "editorial-luxury": {
+        headingFontEn: "Cormorant Garamond",
+        headingFontZh: "Noto Serif TC",
+        bodyFont: "Outfit",
+        headingLetterSpacing: "0.01em",
+        headingLineHeight: "1.12",
+        headingWeight: "400",
+        headingTransform: "none",
+        accentColor: "#C59B48",
+        bgColor: "#FAF8F5"
+      },
+      "avant-garde": {
+        headingFontEn: "Space Grotesk",
+        headingFontZh: "Noto Sans TC",
+        bodyFont: "Inter",
+        headingLetterSpacing: "-0.02em",
+        headingLineHeight: "1.08",
+        headingWeight: "600",
+        headingTransform: "none",
+        accentColor: "#FC3232",
+        bgColor: "#F7F7F8"
+      },
+      "cultural-serif": {
+        headingFontEn: "Instrument Serif",
+        headingFontZh: "Noto Serif TC",
+        bodyFont: "Noto Serif TC",
+        headingLetterSpacing: "0em",
+        headingLineHeight: "1.15",
+        headingWeight: "600",
+        headingTransform: "none",
+        accentColor: "#B83A2D",
+        bgColor: "#FBF9F4"
+      },
+      "bold-designer": {
+        headingFontEn: "Syne",
+        headingFontZh: "Noto Sans TC",
+        bodyFont: "DM Sans",
+        headingLetterSpacing: "-0.03em",
+        headingLineHeight: "1.02",
+        headingWeight: "800",
+        headingTransform: "none",
+        accentColor: "#FC3232",
+        bgColor: "#FAF9F6"
+      }
+    };
+
+    function initData() {
+      // 1. Projects
       projects = JSON.parse(JSON.stringify(window.PORTFOLIO_PROJECTS || []));
+
+      // 2. i18n
+      let savedI18n = null;
+      try {
+        const stored = localStorage.getItem("xiudan_i18n_override");
+        if (stored) savedI18n = JSON.parse(stored);
+      } catch (e) {}
+      i18nData = savedI18n || JSON.parse(JSON.stringify(window.PORTFOLIO_I18N || { en: {}, zh: {} }));
+
+      // 3. Site Config
+      let savedConfig = null;
+      try {
+        const stored = localStorage.getItem("xiudan_site_config");
+        if (stored) savedConfig = JSON.parse(stored);
+      } catch (e) {}
+      siteConfig = savedConfig || JSON.parse(JSON.stringify(window.PORTFOLIO_CONFIG || { typography: {}, theme: {} }));
+
       renderList();
+      populateCopyFields();
+      populateTypographyFields();
+      updateLivePreview();
     }
 
+    // --- NAVIGATION TABS ---
+    document.querySelectorAll(".header-nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".header-nav-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const targetView = btn.dataset.view;
+        document.querySelectorAll(".view-section").forEach(sec => sec.classList.remove("active"));
+        document.getElementById(`view-${targetView}`).classList.add("active");
+      });
+    });
+
+    // --- VIEW 1: PROJECTS LOGIC ---
     function renderList() {
       const list = document.getElementById("projectList");
       document.getElementById("totalCount").textContent = projects.length;
@@ -251,39 +669,34 @@
       }).join("");
     }
 
-    // Click project row to edit
     document.getElementById("projectList").addEventListener("click", (e) => {
       const row = e.target.closest(".project-row");
       if (!row) return;
-      const idx = parseInt(row.dataset.index);
-      openEditor(idx);
+      openEditor(parseInt(row.dataset.index));
     });
 
     function openEditor(idx) {
       editingIndex = idx;
       const p = projects[idx];
       const panel = document.getElementById("editorPanel");
-      document.getElementById("editorTitle").textContent = `編輯：${p.zh.title || p.en.title}`;
+      document.getElementById("editorTitle").textContent = `編輯：${p.zh?.title || p.en?.title}`;
 
-      // EN
-      document.getElementById("en_title").value = p.en.title || "";
-      document.getElementById("en_subtitle").value = p.en.subtitle || "";
-      document.getElementById("en_client").value = p.en.client || "";
-      document.getElementById("en_role").value = p.en.role || "";
-      document.getElementById("en_deliverables").value = p.en.deliverables || "";
-      document.getElementById("en_summary").value = p.en.summary || "";
-      document.getElementById("en_highlights").value = (p.en.highlights || []).join(", ");
+      document.getElementById("en_title").value = p.en?.title || "";
+      document.getElementById("en_subtitle").value = p.en?.subtitle || "";
+      document.getElementById("en_client").value = p.en?.client || "";
+      document.getElementById("en_role").value = p.en?.role || "";
+      document.getElementById("en_deliverables").value = p.en?.deliverables || "";
+      document.getElementById("en_summary").value = p.en?.summary || "";
+      document.getElementById("en_highlights").value = (p.en?.highlights || []).join(", ");
 
-      // ZH
-      document.getElementById("zh_title").value = p.zh.title || "";
-      document.getElementById("zh_subtitle").value = p.zh.subtitle || "";
-      document.getElementById("zh_client").value = p.zh.client || "";
-      document.getElementById("zh_role").value = p.zh.role || "";
-      document.getElementById("zh_deliverables").value = p.zh.deliverables || "";
-      document.getElementById("zh_summary").value = p.zh.summary || "";
-      document.getElementById("zh_highlights").value = (p.zh.highlights || []).join(", ");
+      document.getElementById("zh_title").value = p.zh?.title || "";
+      document.getElementById("zh_subtitle").value = p.zh?.subtitle || "";
+      document.getElementById("zh_client").value = p.zh?.client || "";
+      document.getElementById("zh_role").value = p.zh?.role || "";
+      document.getElementById("zh_deliverables").value = p.zh?.deliverables || "";
+      document.getElementById("zh_summary").value = p.zh?.summary || "";
+      document.getElementById("zh_highlights").value = (p.zh?.highlights || []).join(", ");
 
-      // Meta
       document.getElementById("meta_id").value = p.id;
       document.getElementById("meta_year").value = p.year || "";
       document.getElementById("meta_category").value = p.category || "branding";
@@ -293,14 +706,12 @@
       document.getElementById("meta_accent").value = p.accent || "#FC3232";
       document.getElementById("meta_motif").value = p.motif || "minimal-frame";
 
-      // Cover preview
       const cp = document.getElementById("coverPreview");
       const cpi = document.getElementById("coverPreviewImg");
       cpi.src = p.coverImage;
       cpi.onerror = () => { cp.style.display = "none"; };
       cp.style.display = "block";
 
-      // Gallery
       renderGalleryPreview(p.gallery || []);
 
       panel.classList.add("is-open");
@@ -318,7 +729,6 @@
       `).join("") || '<p style="font-size:.82rem; color:var(--muted);">尚無畫廊圖片</p>';
     }
 
-    // Gallery remove
     document.getElementById("galleryPreview").addEventListener("click", (e) => {
       const btn = e.target.closest(".gal-remove");
       if (!btn || editingIndex < 0) return;
@@ -327,7 +737,6 @@
       renderGalleryPreview(projects[editingIndex].gallery);
     });
 
-    // Tabs
     document.querySelectorAll(".editor-tab").forEach(tab => {
       tab.addEventListener("click", () => {
         document.querySelectorAll(".editor-tab").forEach(t => t.classList.remove("active"));
@@ -337,10 +746,10 @@
       });
     });
 
-    // Save
-    document.getElementById("btnSave").addEventListener("click", () => {
+    document.getElementById("btnSaveProject").addEventListener("click", () => {
       if (editingIndex < 0) return;
       const p = projects[editingIndex];
+      p.en = p.en || {};
       p.en.title = document.getElementById("en_title").value;
       p.en.subtitle = document.getElementById("en_subtitle").value;
       p.en.client = document.getElementById("en_client").value;
@@ -349,6 +758,7 @@
       p.en.summary = document.getElementById("en_summary").value;
       p.en.highlights = document.getElementById("en_highlights").value.split(",").map(s => s.trim()).filter(Boolean);
 
+      p.zh = p.zh || {};
       p.zh.title = document.getElementById("zh_title").value;
       p.zh.subtitle = document.getElementById("zh_subtitle").value;
       p.zh.client = document.getElementById("zh_client").value;
@@ -365,72 +775,254 @@
       p.accent = document.getElementById("meta_accent").value;
       p.motif = document.getElementById("meta_motif").value;
 
-      showToast("✓ 已儲存至記憶體 · 點「匯出 projects.js」寫入檔案");
+      showToast("✓ 專案儲存成功");
       renderList();
     });
 
-    // Cancel
     document.getElementById("btnCancel").addEventListener("click", () => {
       editingIndex = -1;
       document.getElementById("editorPanel").classList.remove("is-open");
       renderList();
     });
 
-    // Cover upload
     const coverUpload = document.getElementById("coverUpload");
     const coverFile = document.getElementById("coverFile");
     coverUpload.addEventListener("click", () => coverFile.click());
-    coverUpload.addEventListener("dragover", (e) => { e.preventDefault(); coverUpload.classList.add("dragover"); });
-    coverUpload.addEventListener("dragleave", () => coverUpload.classList.remove("dragover"));
-    coverUpload.addEventListener("drop", (e) => {
-      e.preventDefault();
-      coverUpload.classList.remove("dragover");
-      if (e.dataTransfer.files.length && editingIndex >= 0) handleCoverFile(e.dataTransfer.files[0]);
-    });
     coverFile.addEventListener("change", () => {
-      if (coverFile.files.length && editingIndex >= 0) handleCoverFile(coverFile.files[0]);
+      if (coverFile.files.length && editingIndex >= 0) {
+        const p = projects[editingIndex];
+        p.coverImage = `assets/projects/${p.id}/cover.jpg`;
+        document.getElementById("coverPreviewImg").src = URL.createObjectURL(coverFile.files[0]);
+        document.getElementById("coverPreview").style.display = "block";
+        showToast(`封面圖已選取 · 記得將實體圖放到 assets/projects/${p.id}/cover.jpg`);
+      }
     });
 
-    function handleCoverFile(file) {
-      const p = projects[editingIndex];
-      const targetDir = `assets/projects/${p.id}`;
-      const targetPath = `${targetDir}/cover.jpg`;
-      p.coverImage = targetPath;
-      showToast(`封面路徑已設為 ${targetPath} · 請手動將圖片放入該資料夾`);
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        document.getElementById("coverPreviewImg").src = e.target.result;
-        document.getElementById("coverPreview").style.display = "block";
-      };
-      reader.readAsDataURL(file);
-    }
-
-    // Gallery upload
     document.getElementById("galleryFiles").addEventListener("change", (e) => {
       if (editingIndex < 0) return;
       const p = projects[editingIndex];
       if (!Array.isArray(p.gallery)) p.gallery = [];
       Array.from(e.target.files).forEach((file, i) => {
         const idx = p.gallery.length + 1;
-        const path = `assets/projects/${p.id}/${String(idx).padStart(2, "0")}.jpg`;
-        p.gallery.push(path);
+        p.gallery.push(`assets/projects/${p.id}/${String(idx).padStart(2, "0")}.jpg`);
       });
       renderGalleryPreview(p.gallery);
-      showToast(`已新增 ${e.target.files.length} 張畫廊路徑 · 請將圖片放入 assets/projects/${p.id}/`);
+      showToast(`已新增 ${e.target.files.length} 張畫廊路徑`);
     });
 
-    // Export
-    document.getElementById("btnExport").addEventListener("click", () => {
-      const output = "window.PORTFOLIO_PROJECTS = " + JSON.stringify(projects, null, 2) + ";\n";
-      const blob = new Blob([output], { type: "application/javascript" });
+    document.getElementById("btnExportProjects").addEventListener("click", () => {
+      exportFile("projects.js", "window.PORTFOLIO_PROJECTS = " + JSON.stringify(projects, null, 2) + ";\n");
+    });
+
+    // --- VIEW 2: SITE COPY LOGIC ---
+    const copyFieldKeys = [
+      "heroBadge", "heroTitle", "heroLead", "heroCtaWork", "heroCtaContact",
+      "metricProjectsLabel", "metricAwardLabel", "metricAwardValue", "metricClientsLabel", "metricClientsValue", "metricRemoteLabel", "metricRemoteValue",
+      "clientsLabel",
+      "featuredEyebrow", "featuredTitle", "featuredDesc",
+      "archiveEyebrow", "archiveTitle", "filterBranding", "filterPackaging", "filterKeyVisual", "filterWeb",
+      "servicesEyebrow", "servicesTitle", "servicesDesc",
+      "srv1Title", "srv1Desc", "srv2Title", "srv2Desc", "srv3Title", "srv3Desc", "srv4Title", "srv4Desc",
+      "processHeading", "proc1Title", "proc1Desc", "proc2Title", "proc2Desc", "proc3Title", "proc3Desc", "proc4Title", "proc4Desc",
+      "aboutEyebrow", "aboutTitle", "aboutBio1", "aboutBio2",
+      "aboutNameValue", "aboutLocationValue", "aboutStudioValue", "aboutAwardItem", "aboutEduItem",
+      "contactEyebrow", "contactTitle", "contactDesc", "formSubmitBtn", "formCopyBtn", "footerCopy"
+    ];
+
+    function switchCopyLang(lang) {
+      currentCopyLang = lang;
+      document.getElementById("btnCopyLangEn").classList.toggle("active", lang === "en");
+      document.getElementById("btnCopyLangZh").classList.toggle("active", lang === "zh");
+      populateCopyFields();
+    }
+
+    function populateCopyFields() {
+      const data = i18nData[currentCopyLang] || {};
+      copyFieldKeys.forEach(k => {
+        const el = document.getElementById("copy_" + k);
+        if (el) el.value = data[k] || "";
+      });
+
+      const clientsEl = document.getElementById("copy_clientsItems");
+      if (clientsEl) {
+        clientsEl.value = (data.clientsItems || []).join("\n");
+      }
+    }
+
+    function saveCopyFromFields() {
+      const data = i18nData[currentCopyLang] || {};
+      copyFieldKeys.forEach(k => {
+        const el = document.getElementById("copy_" + k);
+        if (el) data[k] = el.value;
+      });
+
+      const clientsEl = document.getElementById("copy_clientsItems");
+      if (clientsEl) {
+        data.clientsItems = clientsEl.value.split("\n").map(s => s.trim()).filter(Boolean);
+      }
+      i18nData[currentCopyLang] = data;
+      localStorage.setItem("xiudan_i18n_override", JSON.stringify(i18nData));
+      updateLivePreview();
+    }
+
+    // Auto-save on copy input
+    document.getElementById("view-copy").addEventListener("input", () => {
+      saveCopyFromFields();
+    });
+
+    document.getElementById("btnExportI18n").addEventListener("click", () => {
+      saveCopyFromFields();
+      exportFile("i18n.js", "window.PORTFOLIO_I18N = " + JSON.stringify(i18nData, null, 2) + ";\n");
+    });
+
+    // --- VIEW 3: TYPOGRAPHY & THEME LOGIC ---
+    function populateTypographyFields() {
+      const typo = siteConfig.typography || {};
+      const theme = siteConfig.theme || {};
+
+      document.getElementById("typo_headingFontEn").value = typo.headingFontEn || "Instrument Serif";
+      document.getElementById("typo_headingFontZh").value = typo.headingFontZh || "Noto Sans TC";
+      document.getElementById("typo_bodyFont").value = typo.bodyFont || "Plus Jakarta Sans";
+      document.getElementById("typo_headingWeight").value = typo.headingWeight || "400";
+      document.getElementById("typo_headingLetterSpacing").value = typo.headingLetterSpacing || "-0.025em";
+      document.getElementById("typo_headingTransform").value = typo.headingTransform || "none";
+
+      const accent = theme.accentColor || "#FC3232";
+      document.getElementById("theme_accentColor").value = accent;
+      document.getElementById("theme_accentColorText").value = accent;
+
+      const bg = theme.bgColor || "#FAF9F6";
+      document.getElementById("theme_bgColor").value = bg;
+      document.getElementById("theme_bgColorText").value = bg;
+
+      // Highlight active preset card
+      const preset = typo.preset || "contemporary";
+      document.querySelectorAll(".preset-card").forEach(c => {
+        c.classList.toggle("active", c.dataset.preset === preset);
+      });
+    }
+
+    function saveTypographyFromFields() {
+      siteConfig.typography = siteConfig.typography || {};
+      siteConfig.theme = siteConfig.theme || {};
+
+      siteConfig.typography.headingFontEn = document.getElementById("typo_headingFontEn").value;
+      siteConfig.typography.headingFontZh = document.getElementById("typo_headingFontZh").value;
+      siteConfig.typography.bodyFont = document.getElementById("typo_bodyFont").value;
+      siteConfig.typography.headingWeight = document.getElementById("typo_headingWeight").value;
+      siteConfig.typography.headingLetterSpacing = document.getElementById("typo_headingLetterSpacing").value;
+      siteConfig.typography.headingTransform = document.getElementById("typo_headingTransform").value;
+
+      siteConfig.theme.accentColor = document.getElementById("theme_accentColorText").value;
+      siteConfig.theme.bgColor = document.getElementById("theme_bgColorText").value;
+
+      localStorage.setItem("xiudan_site_config", JSON.stringify(siteConfig));
+      updateLivePreview();
+    }
+
+    // Color sync
+    document.getElementById("theme_accentColor").addEventListener("input", (e) => {
+      document.getElementById("theme_accentColorText").value = e.target.value;
+      saveTypographyFromFields();
+    });
+    document.getElementById("theme_accentColorText").addEventListener("input", (e) => {
+      document.getElementById("theme_accentColor").value = e.target.value;
+      saveTypographyFromFields();
+    });
+    document.getElementById("theme_bgColor").addEventListener("input", (e) => {
+      document.getElementById("theme_bgColorText").value = e.target.value;
+      saveTypographyFromFields();
+    });
+    document.getElementById("theme_bgColorText").addEventListener("input", (e) => {
+      document.getElementById("theme_bgColor").value = e.target.value;
+      saveTypographyFromFields();
+    });
+
+    document.querySelectorAll(".style-control-panel select").forEach(sel => {
+      sel.addEventListener("change", () => {
+        siteConfig.typography.preset = "custom";
+        document.querySelectorAll(".preset-card").forEach(c => c.classList.remove("active"));
+        saveTypographyFromFields();
+      });
+    });
+
+    // Preset cards click
+    document.querySelectorAll(".preset-card").forEach(card => {
+      card.addEventListener("click", () => {
+        const pKey = card.dataset.preset;
+        const p = PRESETS[pKey];
+        if (!p) return;
+
+        siteConfig.typography = { ...p, preset: pKey };
+        siteConfig.theme = { accentColor: p.accentColor, bgColor: p.bgColor };
+
+        populateTypographyFields();
+        saveTypographyFromFields();
+        showToast(`已套用「${card.querySelector("h4").textContent}」風格`);
+      });
+    });
+
+    document.getElementById("btnResetTypo").addEventListener("click", () => {
+      const p = PRESETS["contemporary"];
+      siteConfig.typography = { ...p, preset: "contemporary" };
+      siteConfig.theme = { accentColor: p.accentColor, bgColor: p.bgColor };
+      populateTypographyFields();
+      saveTypographyFromFields();
+      showToast("已重設為當代工作室預設風格");
+    });
+
+    document.getElementById("btnExportConfig").addEventListener("click", () => {
+      saveTypographyFromFields();
+      exportFile("site-config.js", "window.PORTFOLIO_CONFIG = " + JSON.stringify(siteConfig, null, 2) + ";\n");
+    });
+
+    // Update Live Preview box in Admin
+    function updateLivePreview() {
+      const typo = siteConfig.typography || {};
+      const theme = siteConfig.theme || {};
+      const box = document.getElementById("livePreviewBox");
+      const title = document.getElementById("previewTitle");
+      const lead = document.getElementById("previewLead");
+      const btn = document.getElementById("previewBtn");
+
+      if (box) {
+        box.style.background = theme.bgColor || "#FAF9F6";
+      }
+      if (title) {
+        title.style.fontFamily = `"${typo.headingFontEn || "Instrument Serif"}", "Noto Sans TC", serif`;
+        title.style.fontWeight = typo.headingWeight || "400";
+        title.style.letterSpacing = typo.headingLetterSpacing || "-0.025em";
+        title.style.textTransform = typo.headingTransform || "none";
+      }
+      if (lead) {
+        lead.style.fontFamily = `"${typo.bodyFont || "Plus Jakarta Sans"}", sans-serif`;
+      }
+      if (btn) {
+        btn.style.background = theme.accentColor || "#FC3232";
+        btn.style.borderColor = theme.accentColor || "#FC3232";
+      }
+    }
+
+    // --- TOP BAR GLOBAL SAVE ---
+    document.getElementById("btnTopSave").addEventListener("click", () => {
+      saveCopyFromFields();
+      saveTypographyFromFields();
+      localStorage.setItem("xiudan_i18n_override", JSON.stringify(i18nData));
+      localStorage.setItem("xiudan_site_config", JSON.stringify(siteConfig));
+      showToast("✓ 全站設定已即時套用！點「預覽網站」即可查看效果");
+    });
+
+    // Helper: export blob
+    function exportFile(filename, content) {
+      const blob = new Blob([content], { type: "application/javascript" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "projects.js";
+      a.download = filename;
       a.click();
       URL.revokeObjectURL(url);
-      showToast("✓ 已下載 projects.js · 將檔案取代 js/projects.js 後 git push 即可更新");
-    });
+      showToast(`✓ 已下載 ${filename} · 取代 js/${filename} 並 push 即可更新線上版`);
+    }
 
     function showToast(msg) {
       const t = document.getElementById("toast");
@@ -440,7 +1032,7 @@
       t._timer = setTimeout(() => t.classList.remove("show"), 4000);
     }
 
-    loadProjects();
+    initData();
   </script>
 </body>
 </html>

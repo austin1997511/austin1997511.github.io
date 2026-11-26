@@ -25,6 +25,20 @@ window.PORTFOLIO_I18N = {
     metricRemoteValue: "Bilingual EN / 繁中 · Remote Ready",
 
     clientsLabel: "Trusted by public institutions, hospitality groups & emerging brands",
+    clientsItems: [
+      "Taipei City Government",
+      "Hsinchu County Government",
+      "Ministry of Education",
+      "United Daily News Group",
+      "DTAA Global Alumni Award",
+      "Shi-De Restaurant",
+      "3.5 min Seafood Hotpot",
+      "Mandab Space Tech",
+      "Thalia Inc.",
+      "HYOLO",
+      "Tong Wei",
+      "Lai Mama"
+    ],
 
     featuredEyebrow: "Selected Case Studies",
     featuredTitle: "Highlights with Strategy & Craft",
@@ -179,6 +193,20 @@ window.PORTFOLIO_I18N = {
     metricRemoteValue: "中英雙語溝通・支援遠端協作",
 
     clientsLabel: "曾合作與服務之公部門、企業品牌與餐飲集團",
+    clientsItems: [
+      "臺北市政府",
+      "新竹縣政府",
+      "教育部",
+      "聯合報系",
+      "DTAA 全球留臺傑出校友獎",
+      "十得私廚",
+      "三分半海鮮鍋物",
+      "宸芯科技",
+      "陶麗雅",
+      "HYOLO",
+      "統味",
+      "賴媽媽古法滴雞精"
+    ],
 
     featuredEyebrow: "精選案例",
     featuredTitle: "從策略定位到落地製作的代表作",

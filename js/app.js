@@ -1,5 +1,16 @@
 (() => {
-  const I18N = window.PORTFOLIO_I18N;
+  let I18N = window.PORTFOLIO_I18N || { en: {}, zh: {} };
+  try {
+    const override = localStorage.getItem("xiudan_i18n_override");
+    if (override) {
+      const parsed = JSON.parse(override);
+      I18N = {
+        en: { ...(I18N.en || {}), ...(parsed.en || {}) },
+        zh: { ...(I18N.zh || {}), ...(parsed.zh || {}) }
+      };
+    }
+  } catch (e) {}
+
   const PROJECTS = window.PORTFOLIO_PROJECTS;
 
   const state = {
@@ -10,9 +21,13 @@
 
   const els = {
     html: document.documentElement,
+    header: document.querySelector(".site-header"),
+    navLinks: document.querySelectorAll(".site-nav a"),
+    mainContent: document.getElementById("main-content"),
     featuredGrid: document.getElementById("featuredGrid"),
     projectsGrid: document.getElementById("projectsGrid"),
     filterBar: document.getElementById("filterBar"),
+    clientsList: document.getElementById("clientsList"),
     langButtons: document.querySelectorAll("[data-set-lang]"),
     mobileMenuBtn: document.getElementById("mobileMenuBtn"),
     mobileDrawer: document.getElementById("mobileDrawer"),
@@ -59,6 +74,78 @@
     if (saved === "zh" || saved === "en") return saved;
 
     return "en";
+  }
+
+  // --- Dynamic Typography & Theme Loader ---
+  const loadedGoogleFonts = new Set(["Instrument Serif", "Plus Jakarta Sans", "Noto Sans TC"]);
+
+  function ensureGoogleFont(fontName) {
+    if (!fontName || loadedGoogleFonts.has(fontName)) return;
+    const cleanName = fontName.replace(/["']/g, "").trim();
+    if (!cleanName || cleanName.toLowerCase().includes("sans-serif") || cleanName.toLowerCase().includes("serif")) return;
+
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    const encoded = cleanName.replace(/\s+/g, "+");
+    link.href = `https://fonts.googleapis.com/css2?family=${encoded}:ital,wght@0,300..800;1,300..800&display=swap`;
+    document.head.appendChild(link);
+    loadedGoogleFonts.add(cleanName);
+  }
+
+  function applyTypographyConfig() {
+    const baseConfig = window.PORTFOLIO_CONFIG || {};
+    let savedConfig = {};
+    try {
+      const stored = localStorage.getItem("xiudan_site_config");
+      if (stored) savedConfig = JSON.parse(stored);
+    } catch (e) {
+      console.warn("Could not parse saved site config:", e);
+    }
+
+    const config = {
+      typography: { ...(baseConfig.typography || {}), ...(savedConfig.typography || {}) },
+      theme: { ...(baseConfig.theme || {}), ...(savedConfig.theme || {}) }
+    };
+
+    const typo = config.typography || {};
+    const theme = config.theme || {};
+
+    if (typo.headingFontEn) ensureGoogleFont(typo.headingFontEn);
+    if (typo.headingFontZh) ensureGoogleFont(typo.headingFontZh);
+    if (typo.bodyFont) ensureGoogleFont(typo.bodyFont);
+
+    const root = document.documentElement;
+
+    if (typo.headingFontEn) {
+      root.style.setProperty("--font-serif", `"${typo.headingFontEn}", "Noto Sans TC", Georgia, serif`);
+      root.style.setProperty("--font-heading", `"${typo.headingFontEn}", "Noto Sans TC", Georgia, serif`);
+    }
+    if (typo.headingFontZh) {
+      root.style.setProperty("--font-heading-zh", `"${typo.headingFontZh}", "Noto Sans TC", sans-serif`);
+    }
+    if (typo.bodyFont) {
+      root.style.setProperty("--font-sans", `"${typo.bodyFont}", "Noto Sans TC", -apple-system, sans-serif`);
+    }
+    if (typo.headingLetterSpacing) {
+      root.style.setProperty("--hero-letter-spacing", typo.headingLetterSpacing);
+    }
+    if (typo.headingLineHeight) {
+      root.style.setProperty("--hero-line-height", typo.headingLineHeight);
+    }
+    if (typo.headingWeight) {
+      root.style.setProperty("--hero-weight", typo.headingWeight);
+    }
+    if (typo.headingTransform) {
+      root.style.setProperty("--hero-transform", typo.headingTransform);
+    }
+
+    if (theme.accentColor) {
+      root.style.setProperty("--accent", theme.accentColor);
+      root.style.setProperty("--accent-soft", theme.accentColor + "1a");
+    }
+    if (theme.bgColor) {
+      root.style.setProperty("--bg", theme.bgColor);
+    }
   }
 
   function getMotifSvg(motif, accent, fg) {
@@ -108,8 +195,8 @@
   }
 
   function buildVisualHtml(project, isModal = false) {
-    const content = project[state.lang];
-    const catLabel = I18N[state.lang].categoryLabels[project.category] || project.category;
+    const content = project[state.lang] || project.en;
+    const catLabel = I18N[state.lang]?.categoryLabels?.[project.category] || project.category;
     const fallbackHtml = `
       <div class="svg-cover" style="background:${project.bg}; color:${project.fg};">
         ${getMotifSvg(project.motif, project.accent, project.fg)}
@@ -125,7 +212,6 @@
       </div>
     `;
 
-    // Renders real image if present in assets/projects/<id>/cover.jpg; otherwise falls back cleanly to art-directed SVG cover.
     return `
       <img
         src="${project.coverImage}"
@@ -138,18 +224,18 @@
   }
 
   function renderFeatured() {
-    const dict = I18N[state.lang];
+    const dict = I18N[state.lang] || I18N.en;
     const featured = PROJECTS.filter((p) => p.featured);
 
     els.featuredGrid.innerHTML = featured
       .map((project) => {
-        const content = project[state.lang];
-        const catLabel = dict.categoryLabels[project.category] || project.category;
+        const content = project[state.lang] || project.en;
+        const catLabel = dict.categoryLabels?.[project.category] || project.category;
         return `
           <article class="featured-card" tabindex="0" data-open-project="${project.id}">
             <div class="card-visual">
               ${buildVisualHtml(project)}
-              <span class="card-badge">${dict.featuredBadge}</span>
+              <span class="card-badge">${dict.featuredBadge || "Featured Case"}</span>
             </div>
             <div class="featured-body">
               <div class="card-meta">
@@ -158,7 +244,7 @@
               </div>
               <h3>${content.title}</h3>
               <p>${content.summary}</p>
-              <span class="card-footer-cta">${dict.viewCaseCta}</span>
+              <span class="card-footer-cta">${dict.viewCaseCta || "Read Case Study →"}</span>
             </div>
           </article>
         `;
@@ -172,13 +258,13 @@
   }
 
   function renderArchive() {
-    const dict = I18N[state.lang];
+    const dict = I18N[state.lang] || I18N.en;
     const list = getFilteredProjects();
 
     els.projectsGrid.innerHTML = list
       .map((project) => {
-        const content = project[state.lang];
-        const catLabel = dict.categoryLabels[project.category] || project.category;
+        const content = project[state.lang] || project.en;
+        const catLabel = dict.categoryLabels?.[project.category] || project.category;
         return `
           <article class="project-card" tabindex="0" data-open-project="${project.id}">
             <div class="card-visual">
@@ -198,34 +284,45 @@
       .join("");
   }
 
+  function renderClientsList() {
+    if (!els.clientsList) return;
+    const dict = I18N[state.lang] || I18N.en;
+    const items = dict.clientsItems;
+    if (Array.isArray(items) && items.length > 0) {
+      els.clientsList.innerHTML = items.map((name) => `<li>${name}</li>`).join("");
+    }
+  }
+
   function applyTranslations() {
-    const dict = I18N[state.lang];
+    const dict = I18N[state.lang] || I18N.en;
     els.html.lang = state.lang === "zh" ? "zh-Hant" : "en";
     els.html.dataset.lang = state.lang;
 
     document.querySelectorAll("[data-i18n]").forEach((node) => {
       const key = node.getAttribute("data-i18n");
-      if (dict[key]) {
+      if (dict[key] !== undefined) {
         node.textContent = dict[key];
       }
     });
 
-    // Update form placeholders per language
+    // Form placeholders
     const nameInput = document.getElementById("clientName");
     const emailInput = document.getElementById("clientEmail");
     const timelineInput = document.getElementById("projectTimeline");
     const msgInput = document.getElementById("projectMessage");
 
-    if (state.lang === "zh") {
-      nameInput.placeholder = "王小明 / 品牌公司名稱";
-      emailInput.placeholder = "name@company.com";
-      timelineInput.placeholder = "例如：4–6 週 / 預計明年 1 月上線";
-      msgInput.placeholder = "請簡述您的品牌背景、需要的設計項目與目標市場⋯";
-    } else {
-      nameInput.placeholder = "Alex Rivera / Studio Co.";
-      emailInput.placeholder = "alex@company.com";
-      timelineInput.placeholder = "e.g. 4–6 weeks / Jan 2027";
-      msgInput.placeholder = "Tell me about your brand, deliverables, and target market...";
+    if (nameInput && emailInput && timelineInput && msgInput) {
+      if (state.lang === "zh") {
+        nameInput.placeholder = "王小明 / 品牌公司名稱";
+        emailInput.placeholder = "name@company.com";
+        timelineInput.placeholder = "例如：4–6 週 / 預計明年 1 月上線";
+        msgInput.placeholder = "請簡述您的品牌背景、需要的設計項目與目標市場⋯";
+      } else {
+        nameInput.placeholder = "Alex Rivera / Studio Co.";
+        emailInput.placeholder = "alex@company.com";
+        timelineInput.placeholder = "e.g. 4–6 weeks / Jan 2027";
+        msgInput.placeholder = "Tell me about your brand, deliverables, and target market...";
+      }
     }
 
     els.langButtons.forEach((btn) => {
@@ -236,16 +333,37 @@
 
     renderFeatured();
     renderArchive();
+    renderClientsList();
 
     if (state.activeProjectIndex >= 0) {
       renderModalContent(PROJECTS[state.activeProjectIndex]);
     }
   }
 
+  // Smooth language switch with transition
+  function switchLanguage(targetLang) {
+    if (state.lang === targetLang) return;
+    if (els.mainContent) {
+      els.mainContent.classList.add("lang-changing");
+      setTimeout(() => {
+        state.lang = targetLang;
+        localStorage.setItem("xiudan_lang", state.lang);
+        applyTranslations();
+        setTimeout(() => {
+          els.mainContent.classList.remove("lang-changing");
+        }, 50);
+      }, 150);
+    } else {
+      state.lang = targetLang;
+      localStorage.setItem("xiudan_lang", state.lang);
+      applyTranslations();
+    }
+  }
+
   function renderModalContent(project) {
-    const dict = I18N[state.lang];
-    const content = project[state.lang];
-    const catLabel = dict.categoryLabels[project.category] || project.category;
+    const dict = I18N[state.lang] || I18N.en;
+    const content = project[state.lang] || project.en;
+    const catLabel = dict.categoryLabels?.[project.category] || project.category;
 
     els.modalCounter.textContent = `${String(state.activeProjectIndex + 1).padStart(2, "0")} / ${PROJECTS.length}`;
     els.modalVisual.innerHTML = buildVisualHtml(project, true);
@@ -258,7 +376,7 @@
     els.modalRole.textContent = content.role;
     els.modalDeliverables.textContent = content.deliverables;
 
-    // Apply project brand color to header
+    // Apply project brand tint to header
     const header = document.getElementById("modalBrandedHeader");
     if (header) {
       header.style.background = `linear-gradient(135deg, ${project.bg}08, ${project.bg}04)`;
@@ -282,7 +400,6 @@
       els.modalGallery.innerHTML = "";
     }
 
-    // Scroll modal to top on project switch
     const body = document.getElementById("modalBody");
     if (body) body.scrollTop = 0;
   }
@@ -336,12 +453,73 @@
     ].join("\n");
   }
 
-  // Event listeners
+  // --- Smooth Scroll & Active Navigation Spy ---
+  function initSmoothNavigation() {
+    // Intercept in-page hash links for smooth easing with exact header offset
+    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+      anchor.addEventListener("click", function (e) {
+        const href = this.getAttribute("href");
+        if (!href || href === "#") return;
+        if (href.startsWith("#project=")) return;
+
+        const targetId = href.slice(1);
+        const targetEl = document.getElementById(targetId);
+        if (targetEl) {
+          e.preventDefault();
+          const headerHeight = els.header ? els.header.offsetHeight : 76;
+          const targetY = targetEl.getBoundingClientRect().top + window.pageYOffset - (headerHeight - 4);
+          window.scrollTo({
+            top: targetY,
+            behavior: "smooth"
+          });
+          history.pushState(null, "", href);
+        }
+      });
+    });
+
+    // Scroll spy for sticky header shadow and active link highlighting
+    const sections = ["work", "services", "about", "contact"]
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+
+    let scrollTick = false;
+    window.addEventListener("scroll", () => {
+      if (!scrollTick) {
+        window.requestAnimationFrame(() => {
+          const scrollY = window.pageYOffset;
+
+          // Header shadow
+          if (els.header) {
+            els.header.classList.toggle("is-scrolled", scrollY > 24);
+          }
+
+          // Nav highlight
+          const headerHeight = els.header ? els.header.offsetHeight : 76;
+          let currentSectionId = "";
+          sections.forEach((sec) => {
+            const top = sec.offsetTop - headerHeight - 120;
+            const bottom = top + sec.offsetHeight;
+            if (scrollY >= top && scrollY < bottom) {
+              currentSectionId = sec.id;
+            }
+          });
+
+          els.navLinks.forEach((link) => {
+            const target = link.getAttribute("href")?.replace("#", "");
+            link.classList.toggle("is-active", target === currentSectionId);
+          });
+
+          scrollTick = false;
+        });
+        scrollTick = true;
+      }
+    });
+  }
+
+  // --- Event Listeners ---
   els.langButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
-      state.lang = btn.dataset.setLang;
-      localStorage.setItem("xiudan_lang", state.lang);
-      applyTranslations();
+      switchLanguage(btn.dataset.setLang);
     });
   });
 
@@ -395,8 +573,13 @@
       scopeSelect.value = scopeMap[project.category];
     }
     closeProjectModal();
-    document.getElementById("contact").scrollIntoView({ behavior: "smooth" });
-    setTimeout(() => document.getElementById("clientName").focus(), 350);
+    const contactSection = document.getElementById("contact");
+    if (contactSection) {
+      const headerHeight = els.header ? els.header.offsetHeight : 76;
+      const targetY = contactSection.getBoundingClientRect().top + window.pageYOffset - (headerHeight - 4);
+      window.scrollTo({ top: targetY, behavior: "smooth" });
+    }
+    setTimeout(() => document.getElementById("clientName")?.focus(), 400);
   });
 
   els.mobileMenuBtn.addEventListener("click", () => {
@@ -450,9 +633,11 @@
     window.location.href = `mailto:ysesst92013@gmail.com?subject=${subject}&body=${body}`;
   });
 
-  // Initialize
+  // --- Initialize ---
+  applyTypographyConfig();
   state.lang = detectInitialLanguage();
   applyTranslations();
+  initSmoothNavigation();
 
   if (window.location.hash.startsWith("#project=")) {
     const hashId = window.location.hash.replace("#project=", "");
