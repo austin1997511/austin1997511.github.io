@@ -38,6 +38,14 @@
       </nav>
 
       <div class="header-actions">
+        <div class="theme-select-wrap" title="切換版面風格 / Layout Style">
+          <select class="theme-select" id="themeSelect" aria-label="Layout Theme">
+            <option value="atelier">Atelier 藝文館</option>
+            <option value="monolith">Monolith 夜幕黑標</option>
+            <option value="swiss">Swiss 瑞士網格</option>
+            <option value="horizon">Horizon 視覺展演</option>
+          </select>
+        </div>
         <div class="lang-switch" role="group" aria-label="Language switcher">
           <button type="button" class="lang-btn is-active" data-set-lang="en" aria-pressed="true">EN</button>
           <button type="button" class="lang-btn" data-set-lang="zh" aria-pressed="false">繁中</button>
@@ -63,14 +71,19 @@
 
   <main id="main-content">
     <!-- Hero -->
-    <section class="hero section">
+    <section class="hero section" id="heroSection">
+      <div class="hero-backdrop" id="heroBackdrop"></div>
       <div class="container hero-container">
         <img src="assets/brand/xiudan-logo.png" alt="" aria-hidden="true" class="hero-logo-watermark" />
-        <div class="hero-top">
-          <div class="status-pill">
-            <span class="status-dot" aria-hidden="true"></span>
-            <span data-i18n="heroBadge">Available for International Commissions · Taipei (UTC+8)</span>
-          </div>
+        
+        <div class="hero-colophon">
+          <span class="colophon-item colophon-tag">[ FOLIO 2026/2027 ]</span>
+          <span class="colophon-divider">/</span>
+          <span class="colophon-item">AUSTIN HUANG · XIUDAN</span>
+          <span class="colophon-divider">/</span>
+          <span class="colophon-item colophon-loc">TAIPEI (UTC+8)</span>
+          <span class="colophon-divider">/</span>
+          <span class="colophon-item colophon-status" data-i18n="heroBadge">AVAILABLE FOR COMMISSIONS</span>
         </div>
 
         <h1 class="hero-title" data-i18n="heroTitle">
@@ -87,45 +100,50 @@
           </div>
         </div>
 
-        <dl class="hero-metrics">
-          <div class="metric-item">
-            <dt data-i18n="metricProjectsLabel">Shipped Works</dt>
-            <dd>29+</dd>
+        <!-- Editorial Colophon Index Bar (Authentic design publication format) -->
+        <div class="hero-index-bar">
+          <div class="index-cell">
+            <span class="index-cell-num">01</span>
+            <div class="index-cell-body">
+              <strong class="index-cell-title" data-i18n="metricProjectsLabel">INDEX</strong>
+              <span class="index-cell-val">29 Curated Works</span>
+            </div>
           </div>
-          <div class="metric-item">
-            <dt data-i18n="metricAwardLabel">Recognition</dt>
-            <dd data-i18n="metricAwardValue">Taiwan Top Star 2020 Finalist</dd>
+          <div class="index-cell">
+            <span class="index-cell-num">02</span>
+            <div class="index-cell-body">
+              <strong class="index-cell-title" data-i18n="metricAwardLabel">RECOGNITION</strong>
+              <span class="index-cell-val" data-i18n="metricAwardValue">Taiwan Top Star 2020 Finalist</span>
+            </div>
           </div>
-          <div class="metric-item">
-            <dt data-i18n="metricClientsLabel">Sectors Served</dt>
-            <dd data-i18n="metricClientsValue">Civic, Tech, F&amp;B &amp; Culture</dd>
+          <div class="index-cell">
+            <span class="index-cell-num">03</span>
+            <div class="index-cell-body">
+              <strong class="index-cell-title" data-i18n="metricClientsLabel">PRACTICE</strong>
+              <span class="index-cell-val" data-i18n="metricClientsValue">Civic, Tech, Hospitality &amp; Culture</span>
+            </div>
           </div>
-          <div class="metric-item">
-            <dt data-i18n="metricRemoteLabel">Collaboration</dt>
-            <dd data-i18n="metricRemoteValue">Bilingual EN / 繁中 · Remote Ready</dd>
+          <div class="index-cell">
+            <span class="index-cell-num">04</span>
+            <div class="index-cell-body">
+              <strong class="index-cell-title" data-i18n="metricRemoteLabel">ENGAGEMENT</strong>
+              <span class="index-cell-val" data-i18n="metricRemoteValue">Bilingual EN / 繁中 · Remote Ready</span>
+            </div>
           </div>
-        </dl>
+        </div>
       </div>
     </section>
 
     <!-- Trusted Clients -->
     <section class="clients-strip" aria-label="Selected clients and partners">
       <div class="container">
-        <p class="strip-label" data-i18n="clientsLabel">Trusted by public institutions, hospitality groups &amp; emerging brands</p>
-        <ul class="clients-list" id="clientsList">
-          <li>Taipei City Government</li>
-          <li>Hsinchu County Government</li>
-          <li>Ministry of Education</li>
-          <li>United Daily News Group</li>
-          <li>DTAA Global Alumni Award</li>
-          <li>Shi-De Restaurant</li>
-          <li>3.5 min Seafood Hotpot</li>
-          <li>Mandab Space Tech</li>
-          <li>Thalia Inc.</li>
-          <li>HYOLO</li>
-          <li>Tong Wei</li>
-          <li>Lai Mama</li>
-        </ul>
+        <div class="strip-header">
+          <p class="strip-label" data-i18n="clientsLabel">Trusted by public institutions, hospitality groups &amp; emerging brands</p>
+          <span class="strip-meta">[ SELECTED COMMISSIONS ]</span>
+        </div>
+        <div class="clients-logo-grid" id="clientsLogoGrid">
+          <!-- Rendered dynamically with logos and names -->
+        </div>
       </div>
     </section>
 
@@ -261,14 +279,17 @@
     <section class="section about-section" id="about">
       <div class="container about-grid">
         <div class="about-media">
-          <div class="portrait-frame">
-            <img src="assets/profile/portrait.jpg" alt="Austin Huang (黃脩淳)" class="portrait-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-            <div class="portrait-fallback" aria-hidden="true">
-              <span>AH</span>
-              <small>TAIPEI · EST. 2019</small>
-              <img src="assets/brand/xiudan-logo.png" alt="" class="portrait-fallback-logo" />
+          <figure class="portrait-figure">
+            <div class="portrait-frame">
+              <img id="aboutPortraitImg" src="assets/profile/portrait.jpg" alt="Austin Huang (黃脩淳)" class="portrait-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+              <div class="portrait-fallback" aria-hidden="true">
+                <span>AH</span>
+                <small>TAIPEI · EST. 2019</small>
+                <img src="assets/brand/xiudan-logo.png" alt="" class="portrait-fallback-logo" />
+              </div>
             </div>
-          </div>
+            <figcaption class="portrait-caption">FIG. 01 — AUSTIN HUANG (黃脩淳) · STUDIO FOUNDER</figcaption>
+          </figure>
           <div class="about-quick-facts">
             <div>
               <span class="fact-label" data-i18n="aboutNameLabel">Designer</span>

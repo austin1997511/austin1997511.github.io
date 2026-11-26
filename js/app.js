@@ -24,10 +24,14 @@
     header: document.querySelector(".site-header"),
     navLinks: document.querySelectorAll(".site-nav a"),
     mainContent: document.getElementById("main-content"),
+    themeSelect: document.getElementById("themeSelect"),
     featuredGrid: document.getElementById("featuredGrid"),
     projectsGrid: document.getElementById("projectsGrid"),
     filterBar: document.getElementById("filterBar"),
+    clientsLogoGrid: document.getElementById("clientsLogoGrid"),
     clientsList: document.getElementById("clientsList"),
+    aboutPortraitImg: document.getElementById("aboutPortraitImg"),
+    heroBackdrop: document.getElementById("heroBackdrop"),
     langButtons: document.querySelectorAll("[data-set-lang]"),
     mobileMenuBtn: document.getElementById("mobileMenuBtn"),
     mobileDrawer: document.getElementById("mobileDrawer"),
@@ -103,18 +107,55 @@
     }
 
     const config = {
+      layoutTheme: savedConfig.layoutTheme || baseConfig.layoutTheme || "atelier",
+      heroBackdrop: { ...(baseConfig.heroBackdrop || {}), ...(savedConfig.heroBackdrop || {}) },
       typography: { ...(baseConfig.typography || {}), ...(savedConfig.typography || {}) },
-      theme: { ...(baseConfig.theme || {}), ...(savedConfig.theme || {}) }
+      theme: { ...(baseConfig.theme || {}), ...(savedConfig.theme || {}) },
+      profile: { ...(baseConfig.profile || {}), ...(savedConfig.profile || {}) }
     };
 
     const typo = config.typography || {};
     const theme = config.theme || {};
+    const backdrop = config.heroBackdrop || {};
+    const profile = config.profile || {};
+
+    const root = document.documentElement;
+
+    // Apply layout theme (atelier, monolith, swiss, horizon)
+    root.dataset.theme = config.layoutTheme || "atelier";
+    if (els.themeSelect) {
+      els.themeSelect.value = config.layoutTheme || "atelier";
+    }
+
+    // Apply hero background image / preset textures
+    if (backdrop.image) {
+      root.style.setProperty("--hero-bg-image", `url("${backdrop.image}")`);
+    } else if (backdrop.presetTexture === "studio") {
+      root.style.setProperty("--hero-bg-image", `radial-gradient(circle at 80% 20%, rgba(252,50,50,0.18), transparent 60%), radial-gradient(circle at 15% 85%, rgba(20,20,19,0.06), transparent 50%)`);
+    } else if (backdrop.presetTexture === "noise") {
+      root.style.setProperty("--hero-bg-image", `radial-gradient(circle at 50% 50%, rgba(252,50,50,0.12), transparent 70%)`);
+    } else if (backdrop.presetTexture === "none") {
+      root.style.setProperty("--hero-bg-image", "none");
+    } else {
+      root.style.setProperty("--hero-bg-image", `radial-gradient(circle at 80% 20%, rgba(252, 50, 50, 0.08), transparent 60%)`);
+    }
+
+    if (backdrop.opacity !== undefined) {
+      root.style.setProperty("--hero-bg-opacity", backdrop.opacity);
+    }
+
+    // Apply profile photo and style
+    if (els.aboutPortraitImg && profile.photoUrl) {
+      els.aboutPortraitImg.src = profile.photoUrl;
+    }
+    const portraitFig = document.querySelector(".portrait-figure");
+    if (portraitFig && profile.style) {
+      portraitFig.dataset.style = profile.style;
+    }
 
     if (typo.headingFontEn) ensureGoogleFont(typo.headingFontEn);
     if (typo.headingFontZh) ensureGoogleFont(typo.headingFontZh);
     if (typo.bodyFont) ensureGoogleFont(typo.bodyFont);
-
-    const root = document.documentElement;
 
     if (typo.headingFontEn) {
       root.style.setProperty("--font-serif", `"${typo.headingFontEn}", "Noto Sans TC", Georgia, serif`);
@@ -284,12 +325,35 @@
       .join("");
   }
 
+  const CLIENT_LOGOS = [
+    { id: "taipei-city", name: "Taipei City 臺北市政府", file: "assets/clients/taipei-city.svg" },
+    { id: "hsinchu-county", name: "Hsinchu County 新竹縣政府", file: "assets/clients/hsinchu-county.svg" },
+    { id: "ministry-education", name: "Ministry of Education 教育部", file: "assets/clients/ministry-education.svg" },
+    { id: "united-daily-news", name: "United Daily News 聯合報系", file: "assets/clients/united-daily-news.svg" },
+    { id: "dtaa-award", name: "Taiwan Top Star 視覺設計獎", file: "assets/clients/dtaa-award.svg" },
+    { id: "shi-de", name: "Shi-De Architecture 拾得建築", file: "assets/clients/shi-de.svg" },
+    { id: "3min", name: "3.5 Min Coffee 三分半咖啡", file: "assets/clients/3min.svg" },
+    { id: "mandab", name: "MANDAB Coffee 曼達布", file: "assets/clients/mandab.svg" },
+    { id: "thalia", name: "Thalia Flower 塔莉雅花藝", file: "assets/clients/thalia.svg" },
+    { id: "hyolo", name: "HYOLO Studio 空間設計", file: "assets/clients/hyolo.svg" },
+    { id: "tongwei", name: "Tong Wei 通偉營造", file: "assets/clients/tongwei.svg" },
+    { id: "laimama", name: "Lai Mama 賴媽媽手工坊", file: "assets/clients/laimama.svg" }
+  ];
+
   function renderClientsList() {
-    if (!els.clientsList) return;
-    const dict = I18N[state.lang] || I18N.en;
-    const items = dict.clientsItems;
-    if (Array.isArray(items) && items.length > 0) {
-      els.clientsList.innerHTML = items.map((name) => `<li>${name}</li>`).join("");
+    if (els.clientsLogoGrid) {
+      els.clientsLogoGrid.innerHTML = CLIENT_LOGOS.map((item) => `
+        <div class="client-logo-item" title="${item.name}">
+          <img src="${item.file}" alt="${item.name}" loading="lazy" />
+        </div>
+      `).join("");
+    }
+    if (els.clientsList) {
+      const dict = I18N[state.lang] || I18N.en;
+      const items = dict.clientsItems;
+      if (Array.isArray(items) && items.length > 0) {
+        els.clientsList.innerHTML = items.map((name) => `<li>${name}</li>`).join("");
+      }
     }
   }
 
@@ -517,6 +581,19 @@
   }
 
   // --- Event Listeners ---
+  if (els.themeSelect) {
+    els.themeSelect.addEventListener("change", (e) => {
+      const selected = e.target.value;
+      document.documentElement.dataset.theme = selected;
+      try {
+        const stored = localStorage.getItem("xiudan_site_config");
+        const cfg = stored ? JSON.parse(stored) : { ...(window.PORTFOLIO_CONFIG || {}) };
+        cfg.layoutTheme = selected;
+        localStorage.setItem("xiudan_site_config", JSON.stringify(cfg));
+      } catch (err) {}
+    });
+  }
+
   els.langButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
       switchLanguage(btn.dataset.setLang);

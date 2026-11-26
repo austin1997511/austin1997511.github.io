@@ -105,6 +105,11 @@
 
     .editor-actions { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; gap: 10px; }
 
+    /* Client Logo Cards */
+    .client-logo-card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; display: flex; align-items: center; gap: 12px; }
+    .client-logo-card img { max-width: 84px; height: 26px; object-fit: contain; }
+    .client-logo-card span { font-size: 0.78rem; font-weight: 600; color: var(--ink); }
+
     .toast { position: fixed; bottom: 20px; right: 20px; padding: 12px 22px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 0.88rem; font-weight: 500; z-index: 1000; display: none; box-shadow: 0 10px 30px rgba(0,0,0,.2); }
     .toast.show { display: block; }
   </style>
@@ -120,7 +125,8 @@
     <nav class="header-nav" role="tablist">
       <button class="header-nav-btn active" data-view="projects">🗂️ 專案作品 (29)</button>
       <button class="header-nav-btn" data-view="copy">✍️ 全站文案編輯</button>
-      <button class="header-nav-btn" data-view="typography">🎨 字型與風格</button>
+      <button class="header-nav-btn" data-view="typography">🎨 字型與版面風格</button>
+      <button class="header-nav-btn" data-view="media">🖼️ 形象與素材設定</button>
     </nav>
 
     <div class="btn-row">
@@ -378,8 +384,38 @@
         <button class="btn btn-accent" id="btnExportConfig">📥 匯出 site-config.js</button>
       </div>
 
+      <!-- 4 Layout Themes -->
+      <h3 style="font-size:1rem; margin-bottom:6px;">🏛️ 4 大國際設計版面架構 (Layout Architecture)</h3>
+      <p style="font-size:0.82rem; color:var(--muted); margin-bottom:14px;">點選即時切換整體排版風格架構，可由頂部選單直接切換或在此設定預設版面</p>
+      <div class="preset-cards" style="grid-template-columns: repeat(4, 1fr); margin-bottom: 24px;">
+        <div class="preset-card active" data-theme-card="atelier">
+          <div style="font-size:0.7rem; font-weight:700; text-transform:uppercase; color:var(--accent); letter-spacing:.08em; margin-bottom:4px;">01 · DEFAULT</div>
+          <h4>Atelier 藝文工作室</h4>
+          <p>溫潤米白紙質、優雅襯線 Instrument Serif、雙欄畫廊人文氣息</p>
+          <div class="preset-sample" style="font-family:'Instrument Serif', serif; font-size:1.05rem; margin-top:8px;">Brand &amp; Culture</div>
+        </div>
+        <div class="preset-card" data-theme-card="monolith">
+          <div style="font-size:0.7rem; font-weight:700; text-transform:uppercase; color:var(--accent); letter-spacing:.08em; margin-bottom:4px;">02 · DARK LUXE</div>
+          <h4>Monolith 夜幕黑標</h4>
+          <p>深邃純黑曜石、純紅視覺焦點、頂級旗艦精品沉浸感</p>
+          <div class="preset-sample" style="font-family:'Plus Jakarta Sans', sans-serif; font-size:1rem; font-weight:700; color:#fc3232; margin-top:8px;">STUDIO MONOLITH</div>
+        </div>
+        <div class="preset-card" data-theme-card="swiss">
+          <div style="font-size:0.7rem; font-weight:700; text-transform:uppercase; color:var(--accent); letter-spacing:.08em; margin-bottom:4px;">03 · MODERNIST</div>
+          <h4>Swiss 瑞士網格</h4>
+          <p>純白現代底色、全站 0px 剛硬直角、嚴謹結構與國際排版</p>
+          <div class="preset-sample" style="font-family:'Inter', sans-serif; font-size:0.95rem; font-weight:800; letter-spacing:-0.03em; margin-top:8px;">SWISS GRID SYSTEM</div>
+        </div>
+        <div class="preset-card" data-theme-card="horizon">
+          <div style="font-size:0.7rem; font-weight:700; text-transform:uppercase; color:var(--accent); letter-spacing:.08em; margin-bottom:4px;">04 · EXHIBITION</div>
+          <h4>Horizon 當代展演</h4>
+          <p>寬幅當代大氣展演、前衛 Syne 標題、藝術展覽畫冊比例</p>
+          <div class="preset-sample" style="font-family:'Syne', sans-serif; font-size:1rem; font-weight:800; margin-top:8px;">HORIZON FOLIO</div>
+        </div>
+      </div>
+
       <!-- Style Presets -->
-      <h3 style="font-size:1rem; margin-bottom:12px;">🌟 一鍵風格套裝 (Style Presets)</h3>
+      <h3 style="font-size:1rem; margin-bottom:12px;">🌟 一鍵字型套裝 (Typography Presets)</h3>
       <div class="preset-cards">
         <div class="preset-card active" data-preset="contemporary">
           <h4>當代工作室 Contemporary</h4>
@@ -518,6 +554,91 @@
         </div>
       </div>
     </section>
+
+    <!-- VIEW 4: BRAND MEDIA & ASSETS -->
+    <section class="view-section" id="view-media">
+      <div class="status-bar">
+        <span>形象素材與背景管理 · 設定個人照片、頂部 Hero 底圖氛圍與合作單位標誌</span>
+        <button class="btn btn-accent" id="btnExportConfigMedia">📥 匯出 site-config.js</button>
+      </div>
+
+      <!-- Profile Photo Section -->
+      <div class="copy-section-card">
+        <h3>👤 個人設計師形象照 (About Profile Photo)</h3>
+        <p style="font-size:0.82rem; color:var(--muted); margin-bottom:16px;">
+          此照片會呈現在首頁「About 關於我」區塊，支援本機相對路徑、線上圖檔 URL，或點擊選擇檔案即時套用。
+        </p>
+        <div class="field-grid">
+          <div class="field">
+            <label>圖片路徑或 URL (預設：assets/profile/portrait.jpg)</label>
+            <input type="text" id="profile_photoUrl" placeholder="assets/profile/portrait.jpg 或 https://..." />
+          </div>
+          <div class="field">
+            <label>形象照片外框風格 (Frame Style)</label>
+            <select id="profile_style">
+              <option value="editorial">Editorial (經典典雅印記框 - 預設)</option>
+              <option value="minimal">Minimal (俐落現代方框)</option>
+              <option value="badge">Badge (圓形設計師胸章)</option>
+            </select>
+          </div>
+          <div class="cover-upload field-full" id="profileDropArea">
+            <p>點擊此處<strong>選取個人照片</strong>（JPG / PNG / WEBP）</p>
+            <p style="font-size:.78rem; margin-top:4px;">或可直接將實體照片命名為 <code>portrait.jpg</code> 放置於 <code>assets/profile/</code> 資料夾</p>
+            <input type="file" id="profileFileInput" accept="image/*" style="display:none" />
+          </div>
+          <div class="field field-full" style="display:flex; gap:20px; align-items:center; margin-top:8px;">
+            <div style="width:120px; height:150px; border-radius:8px; overflow:hidden; border:1px solid var(--border); background:var(--bg); flex-shrink:0;">
+              <img id="profilePreviewImg" src="assets/profile/portrait.jpg" style="width:100%; height:100%; object-fit:cover;" onerror="this.src='assets/brand/favicon.png';" />
+            </div>
+            <div>
+              <div style="font-size:0.88rem; font-weight:700;">即時預覽：黃脩淳 Austin Huang</div>
+              <div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">Base: Taipei (UTC+8) · xiudan / 3PM Design Lab</div>
+              <div style="font-size:0.75rem; color:var(--accent); margin-top:4px;">✓ 已載入個人形象設定</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Backdrop Section -->
+      <div class="copy-section-card">
+        <h3>🌌 頂部 Hero 背景底圖與微光氛圍 (Header &amp; Hero Backdrop)</h3>
+        <p style="font-size:0.82rem; color:var(--muted); margin-bottom:16px;">
+          自由切換首頁頂部背景的紋理微光或自訂圖片，打破生硬的 AI 感，營造出頂級設計事務所的空氣感與質感。
+        </p>
+        <div class="field-grid">
+          <div class="field">
+            <label>氛圍紋理預設 (Preset Texture)</label>
+            <select id="hero_presetTexture">
+              <option value="gradient">Studio Red Glow (品牌紅微光漸層 - 預設)</option>
+              <option value="studio">Dual Studio Light (雙重工作室打光)</option>
+              <option value="noise">Paper Grain &amp; Noise (設計師紙質噪點微光)</option>
+              <option value="none">Clean Flat (純淨無雜色)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>自訂底圖路徑 / URL (選填，填入後將優先於預設)</label>
+            <input type="text" id="hero_image" placeholder="例如：assets/brand/hero-bg.jpg 或 線上圖片 URL" />
+          </div>
+          <div class="field field-full">
+            <label>背景透明度 (Opacity: <span id="hero_opacityVal">28%</span>)</label>
+            <div style="display:flex; gap:14px; align-items:center;">
+              <input type="range" id="hero_opacity" min="0.05" max="1" step="0.01" value="0.28" style="flex:1;" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Partner Logos Management -->
+      <div class="copy-section-card">
+        <h3>🏢 合作單位標誌管理 (Partner / Client Logos)</h3>
+        <p style="font-size:0.82rem; color:var(--muted); margin-bottom:16px;">
+          首頁已內建 12 個向量合作標誌（包含臺北市政府、新竹縣政府、教育部、聯合報系、臺灣視覺設計獎等），置於 <code>assets/clients/</code> 資料夾。
+        </p>
+        <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:10px;" id="clientLogosAdminGrid">
+          <!-- Rendered in script -->
+        </div>
+      </div>
+    </section>
   </div>
 
   <div class="toast" id="toast"></div>
@@ -628,6 +749,7 @@
       renderList();
       populateCopyFields();
       populateTypographyFields();
+      populateLayoutAndMediaFields();
       updateLivePreview();
     }
 
@@ -973,8 +1095,136 @@
 
     document.getElementById("btnExportConfig").addEventListener("click", () => {
       saveTypographyFromFields();
+      saveMediaFromFields();
       exportFile("site-config.js", "window.PORTFOLIO_CONFIG = " + JSON.stringify(siteConfig, null, 2) + ";\n");
     });
+
+    // --- VIEW 4: LAYOUT THEMES & MEDIA LOGIC ---
+    const CLIENT_LOGOS = [
+      { id: "taipei-city", name: "臺北市政府 Taipei City", file: "assets/clients/taipei-city.svg" },
+      { id: "hsinchu-county", name: "新竹縣政府 Hsinchu County", file: "assets/clients/hsinchu-county.svg" },
+      { id: "ministry-education", name: "教育部 Youth Development", file: "assets/clients/ministry-education.svg" },
+      { id: "united-daily-news", name: "聯合報系 UDN", file: "assets/clients/united-daily-news.svg" },
+      { id: "dtaa-award", name: "臺灣頂尖視覺設計獎", file: "assets/clients/dtaa-award.svg" },
+      { id: "shi-de", name: "拾得建築 Shi-De", file: "assets/clients/shi-de.svg" },
+      { id: "3min", name: "三分半咖啡 3.5 Min", file: "assets/clients/3min.svg" },
+      { id: "mandab", name: "曼達布咖啡 MANDAB", file: "assets/clients/mandab.svg" },
+      { id: "thalia", name: "塔莉雅花藝 Thalia", file: "assets/clients/thalia.svg" },
+      { id: "hyolo", name: "HYOLO Studio 空間設計", file: "assets/clients/hyolo.svg" },
+      { id: "tongwei", name: "通偉營造 Tong Wei", file: "assets/clients/tongwei.svg" },
+      { id: "laimama", name: "賴媽媽手工坊 Lai Mama", file: "assets/clients/laimama.svg" }
+    ];
+
+    function populateLayoutAndMediaFields() {
+      // 1. Layout Theme Cards
+      const curTheme = siteConfig.layoutTheme || "atelier";
+      document.querySelectorAll("[data-theme-card]").forEach(c => {
+        c.classList.toggle("active", c.dataset.themeCard === curTheme);
+      });
+
+      // 2. Profile Photo & Style
+      const prof = siteConfig.profile || {};
+      const photoUrl = prof.photoUrl || "assets/profile/portrait.jpg";
+      document.getElementById("profile_photoUrl").value = photoUrl;
+      document.getElementById("profile_style").value = prof.style || "editorial";
+      document.getElementById("profilePreviewImg").src = photoUrl;
+
+      // 3. Hero Backdrop
+      const bd = siteConfig.heroBackdrop || {};
+      document.getElementById("hero_presetTexture").value = bd.presetTexture || "gradient";
+      document.getElementById("hero_image").value = bd.image || "";
+      const op = bd.opacity !== undefined ? bd.opacity : 0.28;
+      document.getElementById("hero_opacity").value = op;
+      document.getElementById("hero_opacityVal").textContent = Math.round(op * 100) + "%";
+
+      // 4. Client Logos Grid
+      const grid = document.getElementById("clientLogosAdminGrid");
+      if (grid) {
+        grid.innerHTML = CLIENT_LOGOS.map(c => `
+          <div class="client-logo-card" title="${c.name}">
+            <img src="${c.file}" alt="${c.name}" onerror="this.style.display='none';" />
+            <span>${c.name}</span>
+          </div>
+        `).join("");
+      }
+    }
+
+    function saveMediaFromFields() {
+      siteConfig.profile = siteConfig.profile || {};
+      siteConfig.profile.photoUrl = document.getElementById("profile_photoUrl").value.trim() || "assets/profile/portrait.jpg";
+      siteConfig.profile.style = document.getElementById("profile_style").value;
+
+      siteConfig.heroBackdrop = siteConfig.heroBackdrop || {};
+      siteConfig.heroBackdrop.presetTexture = document.getElementById("hero_presetTexture").value;
+      siteConfig.heroBackdrop.image = document.getElementById("hero_image").value.trim();
+      siteConfig.heroBackdrop.opacity = parseFloat(document.getElementById("hero_opacity").value);
+
+      localStorage.setItem("xiudan_site_config", JSON.stringify(siteConfig));
+    }
+
+    // Theme card click
+    document.querySelectorAll("[data-theme-card]").forEach(card => {
+      card.addEventListener("click", () => {
+        const tKey = card.dataset.themeCard;
+        siteConfig.layoutTheme = tKey;
+        document.querySelectorAll("[data-theme-card]").forEach(c => c.classList.remove("active"));
+        card.classList.add("active");
+        localStorage.setItem("xiudan_site_config", JSON.stringify(siteConfig));
+        showToast(`✓ 已切換為「${card.querySelector("h4").textContent}」版面架構`);
+      });
+    });
+
+    // Profile photo upload / input
+    const profDrop = document.getElementById("profileDropArea");
+    const profFile = document.getElementById("profileFileInput");
+    if (profDrop && profFile) {
+      profDrop.addEventListener("click", () => profFile.click());
+      profFile.addEventListener("change", () => {
+        if (profFile.files.length) {
+          const file = profFile.files[0];
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const dataUrl = e.target.result;
+            document.getElementById("profile_photoUrl").value = dataUrl;
+            document.getElementById("profilePreviewImg").src = dataUrl;
+            saveMediaFromFields();
+            showToast("✓ 個人照片已選取並套用預覽！");
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+    }
+
+    document.getElementById("profile_photoUrl").addEventListener("input", (e) => {
+      document.getElementById("profilePreviewImg").src = e.target.value;
+      saveMediaFromFields();
+    });
+
+    document.getElementById("profile_style").addEventListener("change", () => {
+      saveMediaFromFields();
+    });
+
+    document.getElementById("hero_presetTexture").addEventListener("change", () => {
+      saveMediaFromFields();
+    });
+
+    document.getElementById("hero_image").addEventListener("input", () => {
+      saveMediaFromFields();
+    });
+
+    document.getElementById("hero_opacity").addEventListener("input", (e) => {
+      document.getElementById("hero_opacityVal").textContent = Math.round(parseFloat(e.target.value) * 100) + "%";
+      saveMediaFromFields();
+    });
+
+    const btnExportConfigMedia = document.getElementById("btnExportConfigMedia");
+    if (btnExportConfigMedia) {
+      btnExportConfigMedia.addEventListener("click", () => {
+        saveTypographyFromFields();
+        saveMediaFromFields();
+        exportFile("site-config.js", "window.PORTFOLIO_CONFIG = " + JSON.stringify(siteConfig, null, 2) + ";\n");
+      });
+    }
 
     // Update Live Preview box in Admin
     function updateLivePreview() {
@@ -1007,9 +1257,10 @@
     document.getElementById("btnTopSave").addEventListener("click", () => {
       saveCopyFromFields();
       saveTypographyFromFields();
+      saveMediaFromFields();
       localStorage.setItem("xiudan_i18n_override", JSON.stringify(i18nData));
       localStorage.setItem("xiudan_site_config", JSON.stringify(siteConfig));
-      showToast("✓ 全站設定已即時套用！點「預覽網站」即可查看效果");
+      showToast("✓ 全站文案、版面與素材設定已即時套用！點「預覽網站」即可查看效果");
     });
 
     // Helper: export blob

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 36" fill="currentColor" class="client-logo-svg">
+  <g class="logo-mark" transform="translate(4, 4)">
+    <path d="M8 18C8 12 14 6 14 6C14 6 20 12 20 18A6 6 0 0 1 8 18Z" stroke="currentColor" stroke-width="1.8" fill="none"/>
+  </g>
+  <text x="36" y="16" font-family="'Plus Jakarta Sans', -apple-system, sans-serif" font-size="11" font-weight="700" letter-spacing="0.02em">Lai Mama</text>
+  <text x="36" y="27" font-family="'Noto Sans TC', sans-serif" font-size="8.5" font-weight="500" opacity="0.65">賴媽媽滴雞精</text>
+</svg>

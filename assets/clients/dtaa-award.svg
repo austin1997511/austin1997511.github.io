@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 36" fill="currentColor" class="client-logo-svg">
+  <g class="logo-mark" transform="translate(4, 4)">
+    <polygon points="14,4 17,11 24,12 19,17 20,24 14,20 8,24 9,17 4,12 11,11" stroke="currentColor" stroke-width="1.5" fill="none"/>
+  </g>
+  <text x="36" y="16" font-family="'Plus Jakarta Sans', -apple-system, sans-serif" font-size="11" font-weight="700" letter-spacing="0.02em">DTAA Award</text>
+  <text x="36" y="27" font-family="'Noto Sans TC', sans-serif" font-size="8.5" font-weight="500" opacity="0.65">全球留臺校友獎</text>
+</svg>

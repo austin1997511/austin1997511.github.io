@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 36" fill="currentColor" class="client-logo-svg">
+  <g class="logo-mark" transform="translate(4, 4)">
+    <path d="M8 20L14 6L20 20" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="14" cy="8" r="1.5" fill="currentColor"/>
+  </g>
+  <text x="36" y="16" font-family="'Plus Jakarta Sans', -apple-system, sans-serif" font-size="11" font-weight="700" letter-spacing="0.02em">thalia Inc.</text>
+  <text x="36" y="27" font-family="'Noto Sans TC', sans-serif" font-size="8.5" font-weight="500" opacity="0.65">陶麗雅演藝</text>
+</svg>
