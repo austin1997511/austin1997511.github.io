@@ -169,7 +169,32 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--orange);outline
 #profileMessage{display:block;margin-top:12px;line-height:1.5}
 @media(max-width:780px){.person{display:none}nav button{min-width:0}.mobilePerson .avatar{width:20px;height:20px;font-size:11px}.profileIntro{gap:14px}.profileIntro .avatar{width:62px;height:62px;font-size:23px}.profileIntro p{font-size:13px}.profileForm input{font-size:16px}}
 @media(min-width:781px){nav .mobilePerson{display:none}}
-[hidden]{display:none!important}</style>
+[hidden]{display:none!important}#modal{inset:0 22px 0 auto;margin:auto 0;width:min(395px,calc(100vw - 32px));height:fit-content;max-height:88dvh;border-radius:22px;overflow:hidden;box-shadow:0 18px 70px #14100a30}
+#form{height:auto;max-height:88dvh}#fields{flex:1 1 auto;min-height:0;padding:0 20px 10px}
+#fields label{margin:12px 0;font-size:13px}#fields input{min-height:38px;padding:9px 10px;margin-top:5px}
+#fields #star{padding:0;min-height:0}
+#form>.between{padding:12px 20px}#form>.between:last-child{padding:12px 20px}
+#form .primary{min-width:118px}#modal::backdrop{background:#15141238;backdrop-filter:blur(3px)}
+#fields .row{gap:8px}.miniRow{display:flex;gap:5px;flex-wrap:wrap}.miniRow button{font-size:12px;padding:7px 10px;background:var(--bg)}.miniRow button.active{color:var(--accent);background:var(--pale)}
+#modal .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}#fields .pair label{margin:0}
+@keyframes slideIn{from{transform:translateX(40px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+@media(max-width:650px){#modal{right:0;margin:auto;width:calc(100vw - 28px);max-width:395px}#fields input{font-size:16px}#fields{padding-inline:15px}}
+#lifeTabs{display:flex;gap:5px;overflow:auto;scrollbar-width:none;padding:4px;margin-bottom:18px;background:var(--card);width:fit-content;max-width:100%;border-radius:15px}
+#lifeTabs button{white-space:nowrap;font-weight:550;font-size:13px;padding:10px}
+#lifePage{margin-bottom:20px}
+.lifeGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:14px}
+.lifeItem{padding:18px;border:1px solid var(--line);border-radius:16px;overflow-wrap:anywhere;min-width:0}
+.lifeItem h3{margin:12px 0 6px;font-size:18px}.lifeItem p{white-space:pre-wrap;line-height:1.6}
+.lifeItem.award{background:linear-gradient(125deg,var(--pale),var(--card) 90%)}
+.lifeLine{border-left:2px solid var(--line);margin-left:8px;padding-left:22px}
+.lifeLine .lifeItem{position:relative;border:0;padding:6px 0 18px;background:none}
+.lifeLine .lifeItem:before{content:"";background:var(--orange);width:12px;height:12px;position:absolute;left:-29px;top:10px;border-radius:100%;box-shadow:0 0 0 4px var(--pale)}
+#lifeEditor{max-height:85dvh;overflow:auto}#lifeEditor input{font-size:16px}
+#lifePage .tag{letter-spacing:0}
+#lifePage .between{flex-wrap:wrap}
+#lifePage .task .title{flex:1}
+#batchNames{margin-top:6px;max-height:120px}
+</style>
 <aside><button class="person" title="個人空間" aria-label="個人空間" onclick="go(5)"></button><button class="fold" onclick="document.body.classList.add('folding');setTimeout(()=>document.body.classList.remove('folding'),350);foldNav(!document.body.classList.contains('slim'))"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 4v16m7-11-3 3 3 3"/></svg><span>收合選單</span></button><small>個人工作台</small><nav></nav></aside>
 <main><header><h2 id="heading"></h2><div class="row"><button class="icon" id="fontToggle" aria-controls="fonts" aria-expanded="false" title="外觀自訂" aria-label="外觀自訂" onclick="showFonts($('#fonts').hidden)">Aa</button><button class="icon" id="mode" aria-label="切換深淺色" onclick="theme()"></button><button class="primary" onclick="edit()">＋ 新增任務</button></div></header><section id="fonts" hidden>
 <div class="between"><h2>外觀自訂</h2><button onclick="showFonts(false)" aria-label="取消預覽">✕</button></div>
@@ -182,7 +207,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--orange);outline
 <div><label for="color">強調色</label><div class="row" id="swatches"><input id="color" type="color" aria-label="自訂強調色"></div></div></div>
 <div class="between"><strong>數字字體</strong><button onclick="restoreAppearance()">還原預設</button></div><div id="samples"></div>
 </section><div id="view"></div></main>
-<div id="undoBar" hidden><span role="status"></span><button>復原</button></div><dialog id="modal"><form id="form"><div class="between"><h2 id="caption"></h2><button type="button" onclick="closeTask()" aria-label="關閉">✕</button></div><div id="fields"><label>任務名稱<input id="nameField" required maxlength="90" placeholder="接下來要做什麼？"></label><label>專案分類<input id="groupField" list="groups" maxlength="24" required><datalist id="groups"></datalist></label><label>專案階段（選填）<input id="phase" maxlength="36" placeholder="例如 初稿、修改、交付"></label><label>日期<input type="date" required id="dayField"></label><div class="row"><label>開始時間（選填）<input type="time" id="clockField"></label><label>預估分鐘<input type="number" min="1" max="1440" required id="minutes"></label></div><label><input type="checkbox" style="width:auto" id="star"> 列為今日重點</label></div><div class="between"><button type="button" id="del" style="color:#da503a">刪除</button><button class="primary">儲存任務</button></div></form></dialog>
+<div id="undoBar" hidden><span role="status"></span><button>復原</button></div><dialog id="lifeEditor"><form id="lifeForm"><div class="between"><h2 id="lifeHeading"></h2><button type="button" onclick="this.closest('dialog').close()">✕</button></div><label>名稱<input required id="lifeTitle" maxlength="90"></label><label><span id="lifeDayLabel"></span><input id="lifeDay" type="date"></label><label>記錄<textarea id="lifeNote" rows="4" maxlength="2000"></textarea></label><div class="between"><button type="button" id="lifeRemove">移除</button><button class="primary">儲存</button></div></form></dialog><dialog id="modal"><form id="form"><div class="between"><h2 id="caption"></h2><button id="batchBtn" class="active" type="button" onclick="setBatch(document.getElementById('batchWrap').hidden)">批次新增</button><button type="button" onclick="closeTask()" aria-label="關閉">✕</button></div><div id="fields"><label id="batchWrap" hidden>每行一件任務<textarea id="batchNames" rows="3" required disabled placeholder="整理提案&#10;輸出設計稿"></textarea></label><label id="singleWrap">任務名稱<input id="nameField" required maxlength="90" placeholder="接下來要做什麼？"></label><div class="pair"><label>專案分類<input id="groupField" list="groups" maxlength="24" required><datalist id="groups"></datalist></label><label>專案階段（選填）<input id="phase" maxlength="36" placeholder="例如 初稿、修改、交付"></label></div><label>日期<input type="date" required id="dayField" onchange="markTaskDay()"></label><div id="quickDays" class="miniRow" style="margin-bottom:12px"><button type="button" onclick="taskDay(0)">今天</button><button type="button" onclick="taskDay(1)">明天</button><button type="button" onclick="taskDay(7)">一週後</button></div><div class="row"><label>開始時間（選填）<input type="time" id="clockField"></label><label>預估分鐘<input type="number" min="1" max="1440" required id="minutes"></label></div><label><input type="checkbox" style="width:auto" id="star"> 列為今日重點</label></div><div class="between"><button type="button" id="del" style="color:#da503a">刪除</button><button class="primary">儲存任務</button></div></form></dialog>
 <script>
 const $=s=>document.querySelector(s),icons=['M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z','M9 12l3 3L22 4M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10','M3 5h18v16H3zM3 10h18M8 3v4M16 3v4','M2 6h8l2 3h10v12H2z','M12 22V12Q2 13 3 4q9 0 9 8 0-8 9-9 1 11-9 13','M21 13A9 9 0 1 1 11 3a8 8 0 0 0 10 10','M5 12l5 5 9-10','M8 4l8 8-8 8','M16 4l-8 8 8 8','M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0']
 const icon=i=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[i]+'"/></svg>',esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),names=['今日總覽','待辦事項','行事曆','專案','習慣'],key='xiudan-os-v1',date=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'),today=date(new Date()),shift=(s,n)=>{let d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return date(d)},weekday=s=>new Date(s+'T12:00').getDay()
@@ -251,7 +276,7 @@ $('#tasksFound').textContent=a.length+' 件任務'
 $('#matches').innerHTML=a.length?list(a):'<div class="empty">'+(q?'找不到符合的任務':'目前沒有任務')+'</div>'
 }
 document.addEventListener('keydown',e=>{
-if(e.isComposing||e.repeat||panel.open||e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input,textarea,select,[contenteditable]'))return
+if(e.isComposing||e.repeat||$('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input,textarea,select,[contenteditable]'))return
 if(e.key==='/'){e.preventDefault();if(page!==1){filter=0;go(1)}$('#taskQuery').focus()}
 if(e.key.toLowerCase()==='n'){e.preventDefault();edit()}
 })
@@ -312,7 +337,7 @@ for(let k of ['goal','due','note'])$('#'+k).oninput=e=>{current[k]=e.target.valu
 }
 
 function render(){const previous=snapshotUI();catalog();
-document.body.classList.toggle('dark',!!db.dark);$('#mode').innerHTML=icon(db.dark?9:5);$('#heading').textContent=page===5?'個人空間':names[page];$('nav').innerHTML=names.map((s,i)=>'<button title="'+s+'" aria-label="'+s+'" class="'+(page===i?'active':'')+'" onclick="go('+i+')">'+icon(i)+'<span>'+s+'</span></button>').join('')
+document.body.classList.toggle('dark',!!db.dark);$('#mode').innerHTML=icon(db.dark?9:5);$('#heading').textContent=page===5?'個人空間':page===6?'收件匣':names[page];$('nav').innerHTML=names.map((s,i)=>'<button title="'+s+'" aria-label="'+s+'" class="'+(page===i?'active':'')+'" onclick="go('+i+')">'+icon(i)+'<span>'+s+'</span></button>').join('')
 $('nav').insertAdjacentHTML('beforeend','<button class="mobilePerson '+(page===5?'active':'')+'" aria-label="個人空間" onclick="go(5)"></button>');showPerson()
 let a=db.tasks.filter(x=>x.d===today),pending=a.filter(x=>!x.done).sort((x,y)=>(+!!y.star)-(+!!x.star)||(x.t||'99').localeCompare(y.t||'99')),n=a.length-pending.length,p=a.length?Math.round(100*n/a.length):0,h=new Date().getHours(),late=db.tasks.filter(x=>!x.done&&x.d<today).length
 let hero='<div class="hero between"><div><div class="tag">'+new Date().toLocaleDateString('zh-TW',{month:'long',day:'numeric',weekday:'long'})+'</div><h1>'+(h<12?'早安':h<18?'下午好':'晚安')+'，'+esc(me.nickname.trim()||me.name)+'</h1><div class="metrics"><span>已完成 <b>'+n+' / '+a.length+'</b> 件</span><span>剩餘約 <b>'+pending.reduce((v,x)=>v+x.m,0)+'</b> 分鐘</span></div></div><div class="ring" style="--pct:'+p+'%"><div><b class="'+(p===100?'full':'')+'">'+p+'<em>%</em></b><small>今日進度</small></div></div></div>'
@@ -322,9 +347,9 @@ const heroEl=$('#view .hero');if(heroEl)heroEl.after(fontPanel);else $('#view').
 }
 function listOrBlank(a){return a.length?list(a):''}
 function clearDemo(){if(confirm('清除未編輯的示範任務？會保留你自行新增及編輯的任務。')){db.tasks=db.tasks.filter(x=>!x.sample);save()}}
-function edit(i=-1){let x=db.tasks[i]||{name:'',g:current?.g||'生活',d:day,t:'',m:30};$('#caption').textContent=i<0?'新增任務':'編輯任務';$('#phase').value=x.phase||'';$('#groups').innerHTML=db.projects.map(p=>p.g).map(g=>'<option>'+esc(g)+'</option>').join('');for(let [id,v] of Object.entries({nameField:x.name,groupField:x.g,dayField:x.d,clockField:x.t,minutes:x.m}))$('#'+id).value=v
-$('#star').checked=!!x.star;$('#del').style.visibility=i<0?'hidden':'visible';$('#del').onclick=()=>{if(confirm('刪除這筆任務？')){db.tasks.splice(i,1);closeTask();save()}}
-$('#form').onsubmit=e=>{e.preventDefault();let y={uid:x.uid||crypto.randomUUID(),phase:$('#phase').value.trim(),name:$('#nameField').value.trim(),g:$('#groupField').value.trim(),d:$('#dayField').value,t:$('#clockField').value,m:+$('#minutes').value,star:$('#star').checked,done:!!x.done};if(!y.name||!y.g)return alert('請輸入任務和分類');if(i<0)db.tasks.push(y);else db.tasks[i]=y;day=y.d;closeTask();save()};$('#modal').showModal();$('#fields').scrollTop=0;$('#nameField').focus()}
+function edit(i=-1,wish=''){setBatch(false);$('#batchNames').value='';$('#batchBtn').hidden=i>=0||!!wish;let x=db.tasks[i]||{name:'',g:current?.g||'生活',d:day,t:'',m:30};$('#caption').textContent=i<0?'新增任務':'編輯任務';$('#phase').value=x.phase||'';$('#groups').innerHTML=db.projects.map(p=>p.g).map(g=>'<option>'+esc(g)+'</option>').join('');for(let [id,v] of Object.entries({nameField:x.name,groupField:x.g,dayField:x.d,clockField:x.t,minutes:x.m}))$('#'+id).value=v
+markTaskDay();$('#star').checked=!!x.star;$('#del').style.visibility=i<0?'hidden':'visible';$('#del').onclick=()=>{if(confirm('刪除這筆任務？')){db.tasks.splice(i,1);closeTask();save()}}
+$('#form').onsubmit=e=>{e.preventDefault();let y={wish:x.wish||wish,uid:x.uid||crypto.randomUUID(),phase:$('#phase').value.trim(),name:$('#nameField').value.trim(),g:$('#groupField').value.trim(),d:$('#dayField').value,t:$('#clockField').value,m:+$('#minutes').value,star:$('#star').checked,done:!!x.done};if(!$('#batchWrap').hidden){let lines=$('#batchNames').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);if(!lines.length||lines.some(s=>s.length>90)||!y.g)return alert('請填妥分類，每行限 90 字');db.tasks.push(...lines.map(name=>({...y,name,uid:crypto.randomUUID()})));day=y.d;closeTask();save();return}if(!y.name||!y.g)return alert('請輸入任務和分類');if(i<0)db.tasks.push(y);else db.tasks[i]=y;day=y.d;closeTask();save()};$('#modal').showModal();$('#fields').scrollTop=0;$('#nameField').focus()}
 function quoteCard(){return '<section>'+head('接案試算','<small>NT$</small>')+'<div class="row"><label>案件報價<input type="number" min="0" placeholder="30000" id="fee" oninput="rate()"></label><label>預估總工時<input type="number" min="0" placeholder="40" id="hours" oninput="rate()"></label></div><div class="tag" id="rate">輸入報價與工時，試算每小時收入</div></section>'}
 let quote=['','']
 function rate(){quote=[$('#fee').value,$('#hours').value];$('#rate').textContent=quote[0]!==''&&+quote[0]>=0&&+quote[1]>0?'每小時 NT$ '+Math.round(quote[0]/quote[1]).toLocaleString()+' · 未扣成本':'輸入報價與工時，試算每小時收入'}
@@ -343,7 +368,7 @@ panel.classList.add('closing')
 setTimeout(()=>{panel.close();panel.classList.remove('closing')},210)
 }
 panel.addEventListener('cancel',e=>{e.preventDefault();closeTask()})
-panel.addEventListener('click',e=>{if(e.target===panel&&e.clientX<panel.getBoundingClientRect().left)closeTask()})
+panel.addEventListener('click',e=>{let r=panel.getBoundingClientRect();if(e.target===panel&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))closeTask()})
 const typefaces=[['Space Grotesk',700],['Archivo',800,'125%'],['Unbounded',700],['Manrope',800],['Montserrat',900],['Bricolage Grotesque',800],['Inter Tight',900],['SF Pro Display',800],['Dela Gothic One',400]]
 const fontKey='xiudan-number-font',readyFonts=new Set(),fontButtons=[]
 const apKey='xiudan-appearance-1',defaults={font:1,weight:800,widthNum:100,tracking:-2.5,radius:20,density:1,color:'#ff6b00'}
@@ -424,7 +449,7 @@ $('.mobilePerson').innerHTML=avatar()+'<span>個人</span>'
 }
 function profilePage(){
 let days=Array.from({length:7},(_,i)=>shift(today,i-6)),counts=days.map(d=>db.habits.filter(h=>h.days.includes(d)).length)
-return '<div class="hero profileIntro"><div id="portrait">'+avatar()+'</div><div><div class="tag">個人空間</div><h1 id="myName"></h1><p id="myBio"></p><p id="myFocus"></p></div></div><div class="grid"><section class="profileForm"><h2>個人資料</h2><div class="row item"><button class="active" onclick="document.getElementById(\'photoFile\').click()">更換頭貼</button><input hidden id="photoFile" type="file" accept="image/jpeg,image/png,image/webp"><button id="resetPhoto">使用首字</button></div><label>顯示名稱<input maxlength="32" id="personName"></label><label>首頁稱呼<input maxlength="20" id="nickname" placeholder="留空時使用顯示名稱"></label><label>個人簡介<textarea id="bio" maxlength="180" rows="3" placeholder="我的工作、興趣或創作方向"></textarea></label><label>目前專注的事<input id="focusText" maxlength="80" placeholder="這週最想完成的事"></label><small id="profileMessage" role="status">變更自動儲存在這個瀏覽器</small></section><div class="stack"><section><h2>我的連結</h2><div id="myLinks"></div><form id="linkForm"><label>名稱<input required maxlength="40" id="linkTitle" placeholder="作品集、Behance、Instagram…"></label><label>網址<input required maxlength="1500" inputmode="url" id="linkUrl" placeholder="https://"></label><div class="between"><button type="button" id="linkCancel" hidden>取消編輯</button><button class="primary" id="linkSubmit">新增連結</button></div></form></section><section>'+head('近七天習慣',link(4))+'<div class="weekBlocks">'+days.map((d,i)=>'<div><small>'+Number(d.slice(8))+'日</small><b style="background:color-mix(in srgb,var(--orange) '+Math.round(38*counts[i]/Math.max(1,db.habits.length))+'%,var(--bg))">'+counts[i]+'</b></div>').join('')+'</div><small>共打卡 '+counts.reduce((a,b)=>a+b,0)+' 次 · '+counts.filter(Boolean).length+' 天有紀錄</small></section></div></div>'
+return '<div class="hero profileIntro"><div id="portrait">'+avatar()+'</div><div><div class="tag">個人空間</div><h1 id="myName"></h1><p id="myBio"></p><p id="myFocus"></p></div></div><div id="lifeTabs"></div><section id="lifePage" hidden></section><div class="grid" id="personGrid"><section class="profileForm"><h2>個人資料</h2><div class="row item"><button class="active" onclick="document.getElementById(\'photoFile\').click()">更換頭貼</button><input hidden id="photoFile" type="file" accept="image/jpeg,image/png,image/webp"><button id="resetPhoto">使用首字</button></div><label>顯示名稱<input maxlength="32" id="personName"></label><label>首頁稱呼<input maxlength="20" id="nickname" placeholder="留空時使用顯示名稱"></label><label>個人簡介<textarea id="bio" maxlength="180" rows="3" placeholder="我的工作、興趣或創作方向"></textarea></label><label>目前專注的事<input id="focusText" maxlength="80" placeholder="這週最想完成的事"></label><small id="profileMessage" role="status">變更自動儲存在這個瀏覽器</small></section><div class="stack"><section><h2>我的連結</h2><div id="myLinks"></div><form id="linkForm"><label>名稱<input required maxlength="40" id="linkTitle" placeholder="作品集、Behance、Instagram…"></label><label>網址<input required maxlength="1500" inputmode="url" id="linkUrl" placeholder="https://"></label><div class="between"><button type="button" id="linkCancel" hidden>取消編輯</button><button class="primary" id="linkSubmit">新增連結</button></div></form></section><section>'+head('近七天習慣',link(4))+'<div class="weekBlocks">'+days.map((d,i)=>'<div><small>'+Number(d.slice(8))+'日</small><b style="background:color-mix(in srgb,var(--orange) '+Math.round(38*counts[i]/Math.max(1,db.habits.length))+'%,var(--bg))">'+counts[i]+'</b></div>').join('')+'</div><small>共打卡 '+counts.reduce((a,b)=>a+b,0)+' 次 · '+counts.filter(Boolean).length+' 天有紀錄</small></section></div></div>'
 }
 function refreshPerson(){
 showPerson()
@@ -452,7 +477,7 @@ let ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,320,320);ctx.dr
 persistMe({photo:c.toDataURL('image/jpeg',.87)})
 }catch{alert('無法讀取圖片，請選擇 JPG、PNG 或 WebP。')}
 }
-function bindPerson(){
+function bindPerson(){lifeTab(lifeMode);
 refreshPerson()
 for(let [id,k] of Object.entries({personName:'name',nickname:'nickname',bio:'bio',focusText:'focus'})){
 let el=$('#'+id);el.value=me[k];el.oninput=()=>{if(k!=='name'||el.value.trim())persistMe({[k]:k==='name'?el.value.trim():el.value})}
@@ -484,6 +509,48 @@ if(persistMe({links})){reset();showLinks();reveal($('#myLinks'))}
 }
 showLinks()
 }
+
+let lifeMode=0
+const lifeNames=['個人資料','成就牆','願望清單','人生時間軸']
+db.life??=[]
+function lifeTab(n){
+lifeMode=n
+$('#personGrid').hidden=!!n
+$('#lifePage').hidden=!n
+$('#lifeTabs').innerHTML=lifeNames.map((s,i)=>'<button class="'+(i===n?'active':'')+'" onclick="lifeTab('+i+')">'+s+'</button>').join('')
+if(!n)return
+const pool=db.life.filter(x=>n===1?x.type===1||x.reached:n===2?x.type===2:x.type!==2||x.reached)
+pool.sort((a,b)=>n===2?Number(!!a.reached)-Number(!!b.reached)||(a.d||'9999').localeCompare(b.d||'9999'):(b.reached||b.d).localeCompare(a.reached||a.d))
+let html=pool.map(x=>{
+let i=db.life.indexOf(x),tasks=db.tasks.filter(t=>t.wish===x.id),goal=x.type===2,done=x.reached
+return '<article class="lifeItem '+(goal&&!done?'':'award')+'"><div class="between"><span class="tag">'+(done?'✦ 已實現':x.type===1?'✦ 個人成就':goal?'願望':'里程碑')+'</span><time>'+(done||x.d||'未定日期')+'</time></div><h3>'+esc(x.title)+'</h3><p>'+esc(x.note)+'</p>'+(goal&&n===2&&tasks.length?'<details><summary>相關待辦 · '+tasks.filter(t=>t.done).length+' / '+tasks.length+'</summary>'+list(tasks)+'</details>':'')+'<div class="miniRow item">'+(goal&&n===2?(!done?'<button onclick="wishNext('+i+')">＋ 拆成待辦</button>':'')+'<button class="active" onclick="wishDone('+i+')">'+(done?'恢復進行中':'已實現')+'</button>':'')+'<button onclick="lifeEdit('+i+')">編輯</button></div></article>'
+}).join('')
+$('#lifePage').innerHTML=head(lifeNames[n]+' · '+pool.length,'<button class="primary" onclick="lifeEdit()">＋ 新增'+['','成就','願望','里程碑'][n]+'</button>')+'<p class="muted">'+['','完成的願望也會出現在這裡。','把願望拆成能開始的第一件事，實現後收進成就牆。','依日期回顧里程碑、成就和已實現的願望。'][n]+'</p><div class="'+(n===3?'lifeLine':'lifeGrid')+'">'+(html||'<div class="empty">'+['','記下第一件讓自己驕傲的事','寫下一個想去的地方或想完成的計畫','記錄一個值得記住的日子'][n]+'</div>')+'</div>'
+reveal($('#lifePage'))
+}
+function lifeEdit(i=-1){
+let x=db.life[i]||{type:lifeMode,title:'',note:'',d:lifeMode===2?'':today,id:crypto.randomUUID()}
+let box=$('#lifeEditor'),form=$('#lifeForm')
+$('#lifeHeading').textContent=(i===-1?'新增':'編輯')+['','成就','願望','里程碑'][x.type]
+$('#lifeTitle').value=x.title;$('#lifeNote').value=x.note;$('#lifeDay').value=x.d;$('#lifeDay').required=x.type!==2
+$('#lifeDayLabel').textContent=x.type===2?'目標日（選填）':'日期'
+$('#lifeRemove').hidden=i<0
+$('#lifeRemove').onclick=()=>{if(confirm('移除這筆紀錄？相關待辦會保留。')){db.life.splice(i,1);box.close();save()}}
+form.onsubmit=e=>{e.preventDefault();let title=$('#lifeTitle').value.trim();if(!title)return
+let y={...x,title,d:$('#lifeDay').value,note:$('#lifeNote').value.trim()}
+if(i<0)db.life.unshift(y);else db.life[i]=y
+box.close();save()}
+box.showModal();$('#lifeTitle').focus()
+}
+function wishDone(i){let x=db.life[i];x.reached=x.reached?'':today;save()}
+function wishNext(i){let x=db.life[i];edit(-1,x.id);$('#nameField').value=x.title;$('#nameField').select()}
+function setBatch(v){
+$('#batchWrap').hidden=!v;$('#batchNames').disabled=!v;$('#singleWrap').hidden=v;$('#nameField').disabled=v
+$('#batchBtn').textContent=v?'單筆輸入':'批次新增'
+if(v)$('#batchNames').focus()
+}
+function taskDay(n){$('#dayField').value=shift(date(new Date()),n);markTaskDay()}
+function markTaskDay(){document.querySelectorAll('#quickDays button').forEach((b,i)=>b.classList.toggle('active',$('#dayField').value===shift(date(new Date()),[0,1,7][i])))}
 
 setupType()
 catalog();route()
