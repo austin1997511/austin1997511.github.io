@@ -194,6 +194,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--orange);outline
 #lifePage .between{flex-wrap:wrap}
 #lifePage .task .title{flex:1}
 #batchNames{margin-top:6px;max-height:120px}
+.mailRow{width:100%;padding:14px 5px;border-bottom:1px solid var(--line)}#reader{overflow-wrap:anywhere;line-height:1.65}.mailgrid{grid-template-columns:1fr 1.4fr}@media(max-width:900px){.mailgrid{grid-template-columns:1fr}}#reader hr{border:none;border-top:1px solid var(--line)}#mailRows button:disabled{opacity:.5}#modal{inset:12px 12px 12px auto;margin:0;width:min(420px,calc(100vw - 24px));max-width:calc(100vw - 24px);height:calc(100dvh - 24px);max-height:calc(100dvh - 24px);border-radius:24px;border:1px solid color-mix(in srgb,var(--line) 80%,transparent);background:color-mix(in srgb,var(--card) 89%,transparent);backdrop-filter:blur(28px) saturate(135%);-webkit-backdrop-filter:blur(28px) saturate(135%);box-shadow:0 8px 28px #0002,inset 0 1px 0 #ffffff25}
+#form{height:100%;max-height:none}#form>.between{padding:18px 24px}#form>.between:last-child{padding:18px 24px 22px}#fields{padding:0 24px 16px}#fields label{margin:19px 0;font-size:14px}#fields input{min-height:44px;margin-top:8px;padding:12px}#fields #star{min-height:0;padding:0}#fields .pair{display:block}#fields .pair label{margin:18px 0}#fields .row label{margin:6px 0}
+@media(max-height:790px){#fields .pair{display:grid}#fields .pair label{margin:0}#fields label{margin:14px 0}}
+@media(max-width:760px){#modal{inset:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom)) auto;width:min(360px,calc(100vw - 20px));max-width:calc(100vw - 20px);height:auto;max-height:calc(100dvh - 20px)}#fields{padding-inline:20px}#fields .pair{display:block}#fields .pair label{margin:12px 0}nav button{font-size:10px}}
 </style>
 <aside><button class="person" title="個人空間" aria-label="個人空間" onclick="go(5)"></button><button class="fold" onclick="document.body.classList.add('folding');setTimeout(()=>document.body.classList.remove('folding'),350);foldNav(!document.body.classList.contains('slim'))"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 4v16m7-11-3 3 3 3"/></svg><span>收合選單</span></button><small>個人工作台</small><nav></nav></aside>
 <main><header><h2 id="heading"></h2><div class="row"><button class="icon" id="fontToggle" aria-controls="fonts" aria-expanded="false" title="外觀自訂" aria-label="外觀自訂" onclick="showFonts($('#fonts').hidden)">Aa</button><button class="icon" id="mode" aria-label="切換深淺色" onclick="theme()"></button><button class="primary" onclick="edit()">＋ 新增任務</button></div></header><section id="fonts" hidden>
@@ -226,7 +230,7 @@ const frames=[
 svg.animate(frames[i].map(transform=>({transform})),{duration:480,easing:'cubic-bezier(.22,.72,.25,1)'})
 if(i===1)svg.querySelector('path').animate([{strokeDasharray:'0 120'},{strokeDasharray:'120 120'}],{duration:480})
 }
-function go(i){queryText='';current=null;history.pushState(null,'',i===5?'#profile':i===3?'#projects':location.pathname+location.search);page=i;day=today;render();window.scrollTo(0,0)}
+function go(i){queryText='';current=null;if(!privateHost)history.pushState(null,'',i===5?'#profile':i===3?'#projects':location.pathname+location.search);page=i;day=today;render();window.scrollTo(0,0)}
 let lastPage='',lastDay='',undoTimer,queryText=''
 function motion(el,frames,duration=260,delay=0){
 if(el&&!matchMedia('(prefers-reduced-motion: reduce)').matches)el.animate(frames,{duration,delay,fill:'backwards',easing:'cubic-bezier(.2,.75,.25,1)'})
@@ -283,7 +287,7 @@ if(e.key.toLowerCase()==='n'){e.preventDefault();edit()}
 
 function task(x,cal=false){let i=db.tasks.indexOf(x);return '<div data-task="'+i+'" class="task '+(x.done?'done':'')+'">'+(cal?'<time>'+(x.t||'全天')+'</time><i class="dot"></i>':'')+'<button aria-label="切換完成狀態" class="check" onclick="toggle('+i+')">'+(x.done?icon(6):'')+'</button><button class="title" onclick="edit('+i+')"><strong>'+esc(x.name)+'</strong><small>'+esc(x.g)+' · '+x.m+' 分鐘 '+(page===1||page===3?' · '+x.d.slice(5)+(!x.done&&x.d<today?' 逾期':''):'')+'</small></button></div>'}
 const list=(a,c=false)=>a.map(x=>task(x,c)).join('')||'<div class="empty">目前沒有安排</div>',head=(s,r='')=>'<div class="between"><h2>'+s+'</h2>'+r+'</div>',link=i=>'<button aria-label="查看'+names[i]+'" onclick="go('+i+');animateNav('+i+')">'+icon(7)+'</button>'
-function cal(){let start=shift(day,-((weekday(day)+6)%7));return '<section>'+head(day.slice(0,4)+' 年 '+Number(day.slice(5,7))+' 月','<div class="row"><button aria-label="上週" onclick="move(-7)">'+icon(8)+'</button><button onclick="day=today;render()">今天</button><button aria-label="下週" onclick="move(7)">'+icon(7)+'</button></div>')+'<div class="days">'+Array.from('一二三四五六日',(w,i)=>{let d=shift(start,i);return '<button class="'+(d===day?'active':'')+'" onclick="day=\''+d+'\';render()">'+w+'<b>'+Number(d.slice(-2))+'</b></button>'}).join('')+'</div>'+list(db.tasks.filter(x=>x.d===day).sort((a,b)=>a.t.localeCompare(b.t)),true)+'</section>'}
+function cal(){let start=shift(day,-((weekday(day)+6)%7));return '<section>'+head(day.slice(0,4)+' 年 '+Number(day.slice(5,7))+' 月','<div class="row"><button aria-label="上週" onclick="move(-7)">'+icon(8)+'</button><button onclick="day=today;render()">今天</button><button aria-label="下週" onclick="move(7)">'+icon(7)+'</button></div>')+'<div class="days">'+Array.from('一二三四五六日',(w,i)=>{let d=shift(start,i);return '<button class="'+(d===day?'active':'')+'" onclick="day=\''+d+'\';render()">'+w+'<b>'+Number(d.slice(-2))+'</b></button>'}).join('')+'</div>'+list(db.tasks.filter(x=>x.d===day).sort((a,b)=>a.t.localeCompare(b.t)),true)+'<div class="between item"><strong>Google 主日曆</strong><button onclick="syncAgenda(true)">重新整理</button></div><div id="cloudAgenda" class="note"></div><p class="muted">iCloud 行事曆尚未連線</p></section>'}
 function move(n){day=shift(day,n);render()}
 function habits(){return '<section>'+head('每日習慣',page===4?'<button onclick="addHabit()">＋ 新增</button>':link(4))+db.habits.map((h,i)=>'<div class="task"><button class="check '+(h.days.includes(today)?'on':'')+'" aria-label="今日打卡" onclick="tick('+i+')">'+(h.days.includes(today)?icon(6):'')+'</button><span style="flex:1">'+esc(h.name)+'</span><small>近 7 天 · '+h.days.filter(d=>d>=shift(today,-6)).length+'/7</small>'+(page===4?'<button onclick="removeHabit('+i+')">×</button>':'')+'</div>').join('')+'</section>'}
 function tick(i){let a=db.habits[i].days;a.includes(today)?a.splice(a.indexOf(today),1):a.push(today);save();pop(document.querySelectorAll('[aria-label="今日打卡"]')[i])}
@@ -303,7 +307,7 @@ else page=location.hash==='#profile'?5:0
 day=today;render();window.scrollTo(0,0)
 }
 window.addEventListener('hashchange',route)
-function openProject(i){location.hash='project/'+db.projects[i].id}
+function openProject(i){if(privateHost){current=db.projects[i];page=3;render();window.scrollTo(0,0)}else location.hash='project/'+db.projects[i].id}
 function newProject(){
 let g=prompt('專案名稱')?.trim()
 if(!g)return
@@ -338,12 +342,12 @@ for(let k of ['goal','due','note'])$('#'+k).oninput=e=>{current[k]=e.target.valu
 
 function render(){const previous=snapshotUI();catalog();
 document.body.classList.toggle('dark',!!db.dark);$('#mode').innerHTML=icon(db.dark?9:5);$('#heading').textContent=page===5?'個人空間':page===6?'收件匣':names[page];$('nav').innerHTML=names.map((s,i)=>'<button title="'+s+'" aria-label="'+s+'" class="'+(page===i?'active':'')+'" onclick="go('+i+')">'+icon(i)+'<span>'+s+'</span></button>').join('')
-$('nav').insertAdjacentHTML('beforeend','<button class="mobilePerson '+(page===5?'active':'')+'" aria-label="個人空間" onclick="go(5)"></button>');showPerson()
+$('nav').insertAdjacentHTML('beforeend','<button class="'+(page===6?'active':'')+'" title="收件匣" aria-label="收件匣" onclick="go(6)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 7 9-7"/></svg><span>收件匣</span></button><button class="mobilePerson '+(page===5?'active':'')+'" aria-label="個人空間" onclick="go(5)"></button>');showPerson()
 let a=db.tasks.filter(x=>x.d===today),pending=a.filter(x=>!x.done).sort((x,y)=>(+!!y.star)-(+!!x.star)||(x.t||'99').localeCompare(y.t||'99')),n=a.length-pending.length,p=a.length?Math.round(100*n/a.length):0,h=new Date().getHours(),late=db.tasks.filter(x=>!x.done&&x.d<today).length
 let hero='<div class="hero between"><div><div class="tag">'+new Date().toLocaleDateString('zh-TW',{month:'long',day:'numeric',weekday:'long'})+'</div><h1>'+(h<12?'早安':h<18?'下午好':'晚安')+'，'+esc(me.nickname.trim()||me.name)+'</h1><div class="metrics"><span>已完成 <b>'+n+' / '+a.length+'</b> 件</span><span>剩餘約 <b>'+pending.reduce((v,x)=>v+x.m,0)+'</b> 分鐘</span></div></div><div class="ring" style="--pct:'+p+'%"><div><b class="'+(p===100?'full':'')+'">'+p+'<em>%</em></b><small>今日進度</small></div></div></div>'
 let todo='<section>'+head('今日重點',link(1))+(pending.length?'<div class="next"><div class="tag">接下來先做</div>'+task(pending[0])+'</div>'+listOrBlank(pending.slice(1,3)):'<div class="empty">'+(a.length?'今天的任務都完成了！':'今天還沒有任務')+'</div>')+(late?'<button onclick="filter=0;go(1)">另有 '+late+' 件逾期任務 →</button>':'')+(pending.length>3?'<button onclick="filter=1;go(1)">查看其他 '+(pending.length-3)+' 件任務 →</button>':'')+'</section>'
-const fontPanel=$('#fonts');$('#view').innerHTML=(!page?hero+'<div class="grid"><div class="stack">'+todo+slots()+quoteCard()+projects()+'</div><div class="stack">'+cal()+habits()+'</div></div>':page===1?'<section>'+['未完成','今天','已完成'].map((s,i)=>'<button class="'+(filter===i?'active':'')+'" onclick="filter='+i+';render()">'+s+'</button>').join('')+'<input id="taskQuery" type="search" aria-label="搜尋待辦" placeholder="搜尋任務、專案、階段或日期" oninput="searchTasks()"><div id="tasksFound"></div><div id="matches"></div></section>':page===2?cal():page===3?projects():page===5?profilePage():habits())+'<div class="note">XIUDAN OS　·　資料僅儲存在此瀏覽器　·　N 新增　/ 搜尋 '+(db.tasks.some(x=>x.sample)?'<button onclick="clearDemo()">清除示範任務</button>':'')+'</div>'
-const heroEl=$('#view .hero');if(heroEl)heroEl.after(fontPanel);else $('#view').before(fontPanel);if(page===1){$('#taskQuery').value=queryText;searchTasks()}if(page===5)bindPerson();polish(previous);if(page===3&&current)bindProject();if(!page){$('#fee').value=quote[0];$('#hours').value=quote[1];rate()}
+const fontPanel=$('#fonts');$('#view').innerHTML=(!page?hero+'<div class="grid"><div class="stack">'+todo+slots()+quoteCard()+projects()+'</div><div class="stack">'+cal()+habits()+'</div></div>':page===1?'<section>'+['未完成','今天','已完成'].map((s,i)=>'<button class="'+(filter===i?'active':'')+'" onclick="filter='+i+';render()">'+s+'</button>').join('')+'<input id="taskQuery" type="search" aria-label="搜尋待辦" placeholder="搜尋任務、專案、階段或日期" oninput="searchTasks()"><div id="tasksFound"></div><div id="matches"></div></section>':page===2?cal():page===3?projects():page===5?profilePage():page===6?inboxPage():habits())+'<div class="note">XIUDAN OS　·　待辦與個人設定儲存在此瀏覽器　·　N 新增　/ 搜尋 '+(db.tasks.some(x=>x.sample)?'<button onclick="clearDemo()">清除示範任務</button>':'')+'</div>'
+const heroEl=$('#view .hero');if(heroEl)heroEl.after(fontPanel);else $('#view').before(fontPanel);if(page===1){$('#taskQuery').value=queryText;searchTasks()}if(page===5)bindPerson();if(page===6)loadMail();if(page===2||page===0)syncAgenda();polish(previous);if(page===3&&current)bindProject();if(!page){$('#fee').value=quote[0];$('#hours').value=quote[1];rate()}
 }
 function listOrBlank(a){return a.length?list(a):''}
 function clearDemo(){if(confirm('清除未編輯的示範任務？會保留你自行新增及編輯的任務。')){db.tasks=db.tasks.filter(x=>!x.sample);save()}}
@@ -552,6 +556,56 @@ if(v)$('#batchNames').focus()
 function taskDay(n){$('#dayField').value=shift(date(new Date()),n);markTaskDay()}
 function markTaskDay(){document.querySelectorAll('#quickDays button').forEach((b,i)=>b.classList.toggle('active',$('#dayField').value===shift(date(new Date()),[0,1,7][i])))}
 
+const privateHost=typeof google!=='undefined'&&google.script&&google.script.run
+let mails=[],pageKeys=[''],unreadOnly=false,mailReq=0
+function inboxPage(){
+return '<div class="grid mailgrid"><section>'+head('收件匣','<button onclick="loadMail(true)">重新整理</button>')+'<div class="row"><button class="active" onclick="loadMail(true)">Gmail</button><button onclick="appleNotice()">iCloud Mail</button><label><input style="width:auto" type="checkbox" '+(unreadOnly?'checked':'')+' onchange="unreadOnly=this.checked;loadMail(true)"> 未讀</label></div><div id="mailRows"></div></section><section id="reader"><h2>閱讀郵件</h2><p class="muted">選一封郵件查看純文字內容</p></section></div>'
+}
+function appleNotice(){
+mailReq++
+$('#mailRows').textContent='iCloud Mail 尚未連線'
+$('#reader').textContent='需要另外授權 Apple 郵件。'
+}
+function loadMail(reset=false){
+const box=$('#mailRows');if(!box)return
+if(reset)pageKeys=['']
+let req=++mailReq
+if(!privateHost){box.textContent='私人服務尚未連線。';return}
+box.textContent='正在讀取 Gmail…'
+google.script.run.withFailureHandler(()=>{if(req===mailReq)box.textContent='無法讀取信件，請確認帳號授權後重試。'}).withSuccessHandler(result=>{
+if(req!==mailReq||!box.isConnected)return
+mails=result.rows;box.replaceChildren()
+if(!mails.length)box.textContent='目前沒有符合的信件'
+mails.forEach((m,i)=>{
+let b=document.createElement('button');b.className='title mailRow'
+let title=document.createElement('strong'),from=document.createElement('small')
+title.textContent=(m.unread?'● ':'')+m.subject;from.textContent=m.from+' · '+new Date(m.date).toLocaleDateString('zh-TW')
+b.append(title,from);b.onclick=()=>readMail(m);box.append(b)
+})
+for(let label of ['上一頁','下一頁']){
+let b=document.createElement('button');b.textContent=label;let next=label==='下一頁'
+b.disabled=next?!result.next:pageKeys.length===1;b.onclick=()=>{if(next)pageKeys.push(result.next);else pageKeys.pop();loadMail()};box.append(b)
+}
+}).listInbox(pageKeys.at(-1),unreadOnly)
+}
+function readMail(m){
+let reader=$('#reader'),title=document.createElement('h2'),from=document.createElement('p'),body=document.createElement('div'),taskButton=document.createElement('button')
+title.textContent=m.subject;from.textContent=m.from;from.className='muted';body.style.whiteSpace='pre-wrap';body.textContent='正在讀取…'
+taskButton.className='active';taskButton.textContent='＋ 轉成待辦';taskButton.onclick=()=>{edit();$('#nameField').value=m.subject.slice(0,90)}
+reader.replaceChildren(title,from,taskButton,document.createElement('hr'),body);reader.scrollIntoView({block:'nearest'})
+google.script.run.withFailureHandler(()=>body.textContent='讀取失敗，請重新選取信件。').withSuccessHandler(text=>body.textContent=text).readInbox(m.id)
+}
+const eventMemo=new Map()
+function syncAgenda(force=false){
+let box=$('#cloudAgenda');if(!box)return
+if(!privateHost){box.textContent='尚未連線';return}
+const d=day
+function draw(events){box.replaceChildren();if(!events.length)box.textContent='當天沒有 Google 行程'
+for(let e of events){let row=document.createElement('div');row.className='task';row.textContent=e.time+'　'+e.title;box.append(row)}}
+let prev=eventMemo.get(d);if(!force&&prev&&Date.now()-prev.at<120000){draw(prev.events);return}
+box.textContent='正在同步…'
+google.script.run.withFailureHandler(()=>box.textContent='同步失敗，請重新整理。').withSuccessHandler(events=>{eventMemo.set(d,{at:Date.now(),events});draw(events)}).googleDay(d)
+}
 setupType()
 catalog();route()
 </script></html>
