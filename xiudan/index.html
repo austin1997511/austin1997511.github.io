@@ -19,19 +19,19 @@ aside>small{margin:0 0 10px 12px}
 }
 @media(prefers-reduced-motion:reduce){aside,main,aside *{transition:none!important}}
 .slots{display:flex;gap:5px;margin:16px 0 10px}.slots button{flex:1;background:var(--bg);padding:10px 3px}.slots .active{background:var(--pale);color:var(--accent)}
-</style>
+.projectRow{display:flex;width:100%;text-align:left;margin-top:12px;padding:12px 8px;gap:16px}.projectRow .note{margin-top:9px}.projectRow small{flex:none}.projectRow,summary,h1{overflow-wrap:anywhere}details{padding:16px 0;border-top:1px solid var(--line)}summary{cursor:pointer;font-weight:600}textarea{width:100%;resize:vertical;font:inherit;line-height:1.6;border:none;background:var(--bg);color:inherit;padding:12px;border-radius:12px;margin-top:7px}dialog{max-height:92dvh;overflow:auto}</style>
 <aside><b class="logo"><i></i><span>XIUDAN OS</span></b><button class="fold" onclick="foldNav(!document.body.classList.contains('slim'))"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 4v16m7-11-3 3 3 3"/></svg><span>收合選單</span></button><small>個人工作台</small><nav></nav><footer><b>X</b><span>Xiudan<br><small style="margin:0">個人空間</small></span></footer></aside>
 <main><header><h2 id="heading"></h2><div class="row"><button class="icon" id="mode" aria-label="切換深淺色" onclick="theme()"></button><button class="primary" onclick="edit()">＋ 新增任務</button></div></header><div id="view"></div></main>
-<dialog id="modal"><form id="form"><div class="between"><h2 id="caption"></h2><button type="button" onclick="modal.close()">✕</button></div><label>任務名稱<input id="nameField" required maxlength="90" placeholder="接下來要做什麼？"></label><label>分類<input id="groupField" list="groups" maxlength="24" required><datalist id="groups"></datalist></label><label>日期<input type="date" required id="dayField"></label><div class="row"><label>開始時間（選填）<input type="time" id="clockField"></label><label>預估分鐘<input type="number" min="1" max="1440" required id="minutes"></label></div><label><input type="checkbox" style="width:auto" id="star"> 列為今日重點</label><div class="between"><button type="button" id="del" style="color:#da503a">刪除</button><button class="primary">儲存任務</button></div></form></dialog>
+<dialog id="modal"><form id="form"><div class="between"><h2 id="caption"></h2><button type="button" onclick="modal.close()">✕</button></div><label>任務名稱<input id="nameField" required maxlength="90" placeholder="接下來要做什麼？"></label><label>專案分類<input id="groupField" list="groups" maxlength="24" required><datalist id="groups"></datalist></label><label>專案階段（選填）<input id="phase" maxlength="36" placeholder="例如 初稿、修改、交付"></label><label>日期<input type="date" required id="dayField"></label><div class="row"><label>開始時間（選填）<input type="time" id="clockField"></label><label>預估分鐘<input type="number" min="1" max="1440" required id="minutes"></label></div><label><input type="checkbox" style="width:auto" id="star"> 列為今日重點</label><div class="between"><button type="button" id="del" style="color:#da503a">刪除</button><button class="primary">儲存任務</button></div></form></dialog>
 <script>
 const $=s=>document.querySelector(s),icons=['M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z','M9 12l3 3L22 4M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10','M3 5h18v16H3zM3 10h18M8 3v4M16 3v4','M2 6h8l2 3h10v12H2z','M12 22V12Q2 13 3 4q9 0 9 8 0-8 9-9 1 11-9 13','M21 13A9 9 0 1 1 11 3a8 8 0 0 0 10 10','M5 12l5 5 9-10','M8 4l8 8-8 8','M16 4l-8 8 8 8','M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0']
 const icon=i=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[i]+'"/></svg>',esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),names=['今日總覽','待辦事項','行事曆','專案','習慣'],key='xiudan-os-v1',date=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'),today=date(new Date()),shift=(s,n)=>{let d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return date(d)},weekday=s=>new Date(s+'T12:00').getDay()
 let day=today,page=0,filter=0,expanded=false,db=JSON.parse(localStorage.getItem(key)||'null')||{tasks:[['整理設計參考圖','設計接案','09:30',30,1],['確認本週選品','YMS','10:30',30,1],['完成作品集首頁排版','作品集','13:00',90,0,1],['測試演唱會搜尋流程','Encore','15:00',45,0,1],['準備明天的貼文素材','YMS','16:30',30,0,1],['去公園散步','生活','18:00',30],['整理桌面','生活','',10],['確認手機版排版','作品集','10:00',30]].map(([name,g,t,m,done,star],i)=>({name,g,t,m,done,star,d:i===7?shift(today,1):today,sample:true})),habits:['運動 30 分鐘','閱讀 10 頁','睡前寫日記'].map(name=>({name,days:[]}))}
 function save(){localStorage.setItem(key,JSON.stringify(db));render()}
 function theme(){db.dark=!db.dark;save()}
-function go(i){page=i;day=today;render();window.scrollTo(0,0)}
+function go(i){current=null;history.pushState(null,'',i===3?'#projects':location.pathname+location.search);page=i;day=today;render();window.scrollTo(0,0)}
 function toggle(i){db.tasks[i].done=!db.tasks[i].done;save()}
-function task(x,cal=false){let i=db.tasks.indexOf(x);return '<div class="task '+(x.done?'done':'')+'">'+(cal?'<time>'+(x.t||'全天')+'</time><i class="dot"></i>':'')+'<button aria-label="切換完成狀態" class="check" onclick="toggle('+i+')">'+(x.done?icon(6):'')+'</button><button class="title" onclick="edit('+i+')"><strong>'+esc(x.name)+'</strong><small>'+esc(x.g)+' · '+x.m+' 分鐘 '+(page===1||page===3?' · '+x.d.slice(5):'')+'</small></button></div>'}
+function task(x,cal=false){let i=db.tasks.indexOf(x);return '<div class="task '+(x.done?'done':'')+'">'+(cal?'<time>'+(x.t||'全天')+'</time><i class="dot"></i>':'')+'<button aria-label="切換完成狀態" class="check" onclick="toggle('+i+')">'+(x.done?icon(6):'')+'</button><button class="title" onclick="edit('+i+')"><strong>'+esc(x.name)+'</strong><small>'+esc(x.g)+' · '+x.m+' 分鐘 '+(page===1||page===3?' · '+x.d.slice(5)+(!x.done&&x.d<today?' 逾期':''):'')+'</small></button></div>'}
 const list=(a,c=false)=>a.map(x=>task(x,c)).join('')||'<div class="empty">目前沒有安排</div>',head=(s,r='')=>'<div class="between"><h2>'+s+'</h2>'+r+'</div>',link=i=>'<button aria-label="查看'+names[i]+'" onclick="go('+i+')">'+icon(7)+'</button>'
 function cal(){let start=shift(day,-((weekday(day)+6)%7));return '<section>'+head(day.slice(0,4)+' 年 '+Number(day.slice(5,7))+' 月','<div class="row"><button aria-label="上週" onclick="move(-7)">'+icon(8)+'</button><button onclick="day=today;render()">今天</button><button aria-label="下週" onclick="move(7)">'+icon(7)+'</button></div>')+'<div class="days">'+Array.from('一二三四五六日',(w,i)=>{let d=shift(start,i);return '<button class="'+(d===day?'active':'')+'" onclick="day=\''+d+'\';render()">'+w+'<b>'+Number(d.slice(-2))+'</b></button>'}).join('')+'</div>'+list(db.tasks.filter(x=>x.d===day).sort((a,b)=>a.t.localeCompare(b.t)),true)+'</section>'}
 function move(n){day=shift(day,n);render()}
@@ -40,21 +40,66 @@ function tick(i){let a=db.habits[i].days;a.includes(today)?a.splice(a.indexOf(to
 function addHabit(){let name=prompt('想養成什麼習慣？')?.trim();if(name){db.habits.push({name,days:[]});save()}}
 function removeHabit(i){if(confirm('刪除這個習慣與打卡紀錄？')){db.habits.splice(i,1);save()}}
 function groupsList(){return [...new Set(db.tasks.map(x=>x.g))]}
-function projects(){return '<section>'+head('專案進度',page===3?'':link(3))+groupsList().map(g=>{let a=db.tasks.filter(x=>x.g===g),n=a.filter(x=>x.done).length;return '<div class="item"><div class="between"><strong>'+esc(g)+'</strong><small>'+n+' / '+a.length+'</small></div><div class="bar"><div style="width:'+100*n/a.length+'%"></div></div>'+(page===3?list(a):'')+'</div>'}).join('')+'</section>'}
-function render(){
+let current=null
+db.projects??=[]
+function catalog(){
+for(let g of groupsList())if(!db.projects.some(p=>p.g===g))db.projects.push({g,id:crypto.randomUUID()})
+localStorage.setItem(key,JSON.stringify(db))
+}
+function route(){
+current=db.projects.find(p=>'#project/'+p.id===location.hash)||null
+if(current||location.hash==='#projects')page=3
+else page=0
+day=today;render();window.scrollTo(0,0)
+}
+window.addEventListener('hashchange',route)
+function openProject(i){location.hash='project/'+db.projects[i].id}
+function newProject(){
+let g=prompt('專案名稱')?.trim()
+if(!g)return
+if(g.length>24)return alert('請使用 24 字以內的名稱')
+let i=db.projects.findIndex(p=>p.g===g)
+if(i<0){i=db.projects.push({g,id:crypto.randomUUID(),custom:true})-1;save()}
+openProject(i)
+}
+function stats(g){
+let a=db.tasks.filter(x=>x.g===g),n=a.filter(x=>x.done).length,pct=a.length?Math.round(100*n/a.length):0,left=a.filter(x=>!x.done).sort((a,b)=>a.d.localeCompare(b.d)||Number(!!b.star)-Number(!!a.star)||a.t.localeCompare(b.t))
+return {a,n,pct,left}
+}
+function projects(){
+if(page===3&&current)return detail()
+return '<section>'+head(page===3?'專案概覽':'專案進度',page===3?'<button class="active" onclick="newProject()">＋ 新增專案</button>':link(3))+db.projects.map(({g,custom,note},i)=>{
+let {a,n,pct,left}=stats(g)
+if(!a.length&&!custom&&!note)return ''
+return '<button class="projectRow" onclick="openProject('+i+')"><div style="flex:1;min-width:0"><div class="between"><strong>'+esc(g)+'</strong><small>'+n+' / '+a.length+'　'+pct+'%</small></div><div class="bar"><div style="width:'+pct+'%"></div></div>'+(page===3?'<div class="note">'+(left.length?'下一步　'+esc(left[0].name):a.length?'任務已完成':'尚未安排任務')+'</div>':'')+'</div>'+icon(7)+'</button>'
+}).join('')+'</section>'
+}
+function detail(){
+let {g,note='',goal='',due=''}=current,{a,n,pct,left}=stats(g),late=left.filter(x=>x.d<today).length
+let groups=[...new Set(a.map(x=>x.phase||'未分階段'))]
+return '<button onclick="go(3)">'+icon(8)+'專案概覽</button><div class="hero between"><div style="min-width:0"><div class="tag">專案進度 · '+n+' / '+a.length+' 件完成</div><h1>'+esc(g)+'</h1><div>待辦 '+left.length+' 件　逾期 '+late+' 件</div><p class="muted">剩餘預估 '+left.reduce((v,x)=>v+x.m,0)+' 分鐘</p></div><div class="ring" style="--pct:'+pct+'%"><div><b>'+pct+'%</b><small>任務完成率</small></div></div></div><div class="grid"><div class="stack"><section>'+head('下一步','<button class="active" onclick="edit()">＋ 新增任務</button>')+(left.length?task(left[0]):'<div class="empty">'+(a.length?'任務已完成':'新增第一件任務開始規劃')+'</div>')+'</section><section><h2>分階段任務</h2><p class="muted">點擊任務即可設定階段與日期</p>'+groups.map(k=>{
+let items=a.filter(x=>(x.phase||'未分階段')===k),unfinished=left.filter(x=>items.includes(x))
+return '<details '+(unfinished.length?'open':'')+'><summary>'+esc(k)+'　<small>'+(items.length-unfinished.length)+' / '+items.length+'</small></summary>'+list([...unfinished,...items.filter(x=>x.done)])+'</details>'
+}).join('')+'</section></div><div class="stack"><section><h2>專案資訊</h2><label>目標與交付內容<textarea rows="4" id="goal" placeholder="完成什麼才算交付？">'+esc(goal)+'</textarea></label><label>目標完成日<input type="date" id="due" value="'+due+'"></label><label>專案筆記<textarea id="note" rows="8" placeholder="記下需求、卡關原因、參考連結…">'+esc(note)+'</textarea></label><small id="saved">自動儲存在此瀏覽器</small></section></div></div>'
+}
+function bindProject(){
+for(let k of ['goal','due','note'])$('#'+k).oninput=e=>{current[k]=e.target.value;current.custom=true;localStorage.setItem(key,JSON.stringify(db));$('#saved').textContent='已儲存在此瀏覽器'}
+}
+
+function render(){catalog();
 document.body.classList.toggle('dark',!!db.dark);$('#mode').innerHTML=icon(db.dark?9:5);$('#heading').textContent=names[page];$('nav').innerHTML=names.map((s,i)=>'<button title="'+s+'" aria-label="'+s+'" class="'+(page===i?'active':'')+'" onclick="go('+i+')">'+icon(i)+'<span>'+s+'</span></button>').join('')
 let a=db.tasks.filter(x=>x.d===today),pending=a.filter(x=>!x.done).sort((x,y)=>(+!!y.star)-(+!!x.star)||(x.t||'99').localeCompare(y.t||'99')),n=a.length-pending.length,p=a.length?Math.round(100*n/a.length):0,h=new Date().getHours(),late=db.tasks.filter(x=>!x.done&&x.d<today).length
 let hero='<div class="hero between"><div><div class="tag">'+new Date().toLocaleDateString('zh-TW',{month:'long',day:'numeric',weekday:'long'})+'</div><h1>'+(h<12?'早安':h<18?'下午好':'晚安')+'，薯餅</h1><small>今天已完成 '+n+' / '+a.length+' 件任務</small><div style="margin-top:8px">剩餘約 '+pending.reduce((v,x)=>v+x.m,0)+' 分鐘</div></div><div class="ring" style="--pct:'+p+'%"><div><b>'+p+'%</b><small>今日進度</small></div></div></div>'
 let todo='<section>'+head('今日重點',link(1))+(pending.length?'<div class="next"><div class="tag">接下來先做</div>'+task(pending[0])+'</div>'+listOrBlank(pending.slice(1,3)):'<div class="empty">'+(a.length?'今天的任務都完成了！':'今天還沒有任務')+'</div>')+(late?'<button onclick="filter=0;go(1)">另有 '+late+' 件逾期任務 →</button>':'')+(pending.length>3?'<button onclick="filter=1;go(1)">查看其他 '+(pending.length-3)+' 件任務 →</button>':'')+'</section>'
 let all=db.tasks.filter(x=>filter===0?!x.done:filter===1?x.d===today:!!x.done).sort((x,y)=>x.d.localeCompare(y.d)||x.t.localeCompare(y.t))
 $('#view').innerHTML=(!page?hero+'<div class="grid"><div class="stack">'+todo+slots()+quoteCard()+projects()+'</div><div class="stack">'+cal()+habits()+'</div></div>':page===1?'<section>'+['未完成','今天','已完成'].map((s,i)=>'<button class="'+(filter===i?'active':'')+'" onclick="filter='+i+';render()">'+s+'</button>').join('')+list(all)+'</section>':page===2?cal():page===3?projects():habits())+'<div class="note">XIUDAN OS　·　資料僅儲存在此瀏覽器 '+(db.tasks.some(x=>x.sample)?'<button onclick="clearDemo()">清除示範任務</button>':'')+'</div>'
-if(!page){$('#fee').value=quote[0];$('#hours').value=quote[1];rate()}
+if(page===3&&current)bindProject();if(!page){$('#fee').value=quote[0];$('#hours').value=quote[1];rate()}
 }
 function listOrBlank(a){return a.length?list(a):''}
 function clearDemo(){if(confirm('清除未編輯的示範任務？會保留你自行新增及編輯的任務。')){db.tasks=db.tasks.filter(x=>!x.sample);save()}}
-function edit(i=-1){let x=db.tasks[i]||{name:'',g:'生活',d:day,t:'',m:30};$('#caption').textContent=i<0?'新增任務':'編輯任務';$('#groups').innerHTML=groupsList().map(g=>'<option>'+esc(g)+'</option>').join('');for(let [id,v] of Object.entries({nameField:x.name,groupField:x.g,dayField:x.d,clockField:x.t,minutes:x.m}))$('#'+id).value=v
+function edit(i=-1){let x=db.tasks[i]||{name:'',g:current?.g||'生活',d:day,t:'',m:30};$('#caption').textContent=i<0?'新增任務':'編輯任務';$('#phase').value=x.phase||'';$('#groups').innerHTML=db.projects.map(p=>p.g).map(g=>'<option>'+esc(g)+'</option>').join('');for(let [id,v] of Object.entries({nameField:x.name,groupField:x.g,dayField:x.d,clockField:x.t,minutes:x.m}))$('#'+id).value=v
 $('#star').checked=!!x.star;$('#del').style.visibility=i<0?'hidden':'visible';$('#del').onclick=()=>{if(confirm('刪除這筆任務？')){db.tasks.splice(i,1);$('#modal').close();save()}}
-$('#form').onsubmit=e=>{e.preventDefault();let y={name:$('#nameField').value.trim(),g:$('#groupField').value.trim(),d:$('#dayField').value,t:$('#clockField').value,m:+$('#minutes').value,star:$('#star').checked,done:!!x.done};if(!y.name||!y.g)return alert('請輸入任務和分類');if(i<0)db.tasks.push(y);else db.tasks[i]=y;day=y.d;$('#modal').close();save()};$('#modal').showModal()}
+$('#form').onsubmit=e=>{e.preventDefault();let y={phase:$('#phase').value.trim(),name:$('#nameField').value.trim(),g:$('#groupField').value.trim(),d:$('#dayField').value,t:$('#clockField').value,m:+$('#minutes').value,star:$('#star').checked,done:!!x.done};if(!y.name||!y.g)return alert('請輸入任務和分類');if(i<0)db.tasks.push(y);else db.tasks[i]=y;day=y.d;$('#modal').close();save()};$('#modal').showModal()}
 function quoteCard(){return '<section>'+head('接案試算','<small>NT$</small>')+'<div class="row"><label>案件報價<input type="number" min="0" placeholder="30000" id="fee" oninput="rate()"></label><label>預估總工時<input type="number" min="0" placeholder="40" id="hours" oninput="rate()"></label></div><div class="tag" id="rate">輸入報價與工時，試算每小時收入</div></section>'}
 let quote=['','']
 function rate(){quote=[$('#fee').value,$('#hours').value];$('#rate').textContent=quote[0]!==''&&+quote[0]>=0&&+quote[1]>0?'每小時 NT$ '+Math.round(quote[0]/quote[1]).toLocaleString()+' · 未扣成本':'輸入報價與工時，試算每小時收入'}
@@ -65,5 +110,5 @@ return '<section>'+head('空檔推薦','<small>你現在有多久？</small>')+'
 }
 function foldNav(v){document.body.classList.toggle('slim',v);let b=$('.fold');b.title=v?'展開選單':'收合選單';b.setAttribute('aria-label',b.title);b.setAttribute('aria-expanded',String(!v));localStorage.setItem('xiudan-nav',v?'1':'0')}
 foldNav(localStorage.getItem('xiudan-nav')!=='0')
-render()
+catalog();route()
 </script></html>
