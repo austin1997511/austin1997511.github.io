@@ -27,8 +27,8 @@ header h2:before{content:"";display:inline-block;background:var(--orange);width:
 section{box-shadow:0 3px 8px #1a130205;border-radius:20px}
 section h2{font-size:17px;letter-spacing:-.5px}
 section h2:before{content:"";display:inline-block;width:4px;height:14px;border-radius:8px;background:var(--orange);margin:0 9px -1px 0;transform:skew(-12deg)}
-.hero{isolation:isolate;background:radial-gradient(ellipse at 88% 122%,#ff7317 0%,#ff984acc 21%,transparent 59%),linear-gradient(115deg,#fffaf2 14%,#ffddb7 92%);border:0;padding:32px 4%;min-height:232px;border-radius:24px}
-.dark .hero{background:radial-gradient(ellipse at 88% 125%,#fa6b0a,transparent 56%),linear-gradient(115deg,#262624 16%,#4f2e19)}
+.hero{isolation:isolate;background:radial-gradient(ellipse at 88% 122%,var(--orange) 0%,color-mix(in srgb,var(--orange) 65%,transparent) 21%,transparent 59%),linear-gradient(115deg,color-mix(in srgb,var(--orange) 4%,white) 14%,color-mix(in srgb,var(--orange) 24%,white) 92%);border:0;padding:32px 4%;min-height:232px;border-radius:24px}
+.dark .hero{background:radial-gradient(ellipse at 88% 125%,var(--orange),transparent 56%),linear-gradient(115deg,#262624 16%,color-mix(in srgb,var(--orange) 24%,#181818))}
 .hero:before{z-index:-1;inset:-32% -11% auto auto;width:76%;height:185%;background:repeating-radial-gradient(ellipse at 68% 51%,transparent 0 9px,#fffbefad 9.5px 10.3px,transparent 11px 13px);transform:rotate(-19deg) skewX(-8deg);mask-image:linear-gradient(90deg,transparent,#000 48%);opacity:.88}
 .dark .hero:before{opacity:.3}
 .hero h1{font-weight:850;letter-spacing:-.055em;margin:15px 0 19px;line-height:1.2}
@@ -37,7 +37,7 @@ section h2:before{content:"";display:inline-block;width:4px;height:14px;border-r
 .metrics{display:flex;align-items:center;gap:14px;color:inherit;font-size:13px}
 .metrics span+span{border-left:1px solid #8886;padding-left:14px}
 .metrics b{font:900 15px var(--display);letter-spacing:-.03em}
-.ring{width:164px;margin-right:5%;background:conic-gradient(from 0deg,#fa6100 var(--pct),#fff9 var(--pct));position:relative;box-shadow:0 10px 34px #ae440b20}
+.ring{width:164px;margin-right:5%;background:conic-gradient(from 0deg,var(--orange) var(--pct),#fff9 var(--pct));position:relative;box-shadow:0 10px 34px #ae440b20}
 .ring:before{content:"";position:absolute;inset:-12px;border-radius:50%;background:repeating-conic-gradient(#4d290e88 0 .55deg,transparent .55deg 6deg);mask:radial-gradient(closest-side,transparent 94%,black 95%);-webkit-mask:radial-gradient(closest-side,transparent 94%,black 95%)}
 .dark .ring:before{background:repeating-conic-gradient(#fff9 0 .55deg,transparent .55deg 6deg)}
 .ring div{width:86%;height:86%;gap:8px;box-shadow:0 2px 8px #78270012}
@@ -47,7 +47,7 @@ section h2:before{content:"";display:inline-block;width:4px;height:14px;border-r
 .ring small{font-weight:600;letter-spacing:.12em;font-size:12px}
 .next{background:linear-gradient(115deg,var(--pale),color-mix(in srgb,var(--pale) 45%,var(--card)));border:1px solid color-mix(in srgb,var(--orange) 16%,transparent)}
 .next .tag:before{content:"↗";margin-right:6px;font-size:15px}
-.bar{height:6px}.bar div{background:linear-gradient(90deg,#ff6400,#ff9948)}
+.bar{height:6px}.bar div{background:linear-gradient(90deg,var(--orange),color-mix(in srgb,var(--orange) 70%,white))}
 .projectRow{padding-inline:4px}.projectRow svg{color:var(--mut)}
 nav button svg{overflow:visible;stroke-width:1.85;transform-origin:center}
 nav button.active svg{stroke-width:2.15}
@@ -96,9 +96,46 @@ body:has(#modal[open]){overflow:hidden}
 #caption:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:10px;background:var(--orange)}
 @media(max-width:650px){#samples{grid-template-columns:repeat(2,minmax(0,1fr))}#samples b{font-size:30px}#samples small{font-size:11px}#modal{border-radius:0}#fields input{font-size:16px}header .row{gap:5px}header h2{font-size:16px}header .primary{padding:10px 8px;font-size:13px}#fontToggle{min-width:34px}#fonts{padding:13px}}
 @media(prefers-reduced-motion:reduce){#modal::backdrop{animation:none!important}}
-.primary,.days button.active{color:#fff;background:#c54b00}.primary:hover,.days button.active:hover{background:#ae4000;color:#fff}.primary:disabled{opacity:.5}#fonts{margin-top:14px}</style>
+.primary,.days button.active{color:#fff;background:var(--orange)}.primary:hover,.days button.active:hover{background:var(--orange);color:#fff}.primary:disabled{opacity:.5}#fonts{margin-top:14px}
+.primary,.days button.active,.primary:hover,.days button.active:hover{background:var(--orange);color:white}
+.primary:hover,.days button.active:hover{filter:brightness(1.04)}
+body{--orange:#ff6b00}
+#fonts{position:relative;z-index:2}
+.liveRow{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;background:var(--card);padding:12px 0;border-bottom:1px solid var(--line)}
+.proof{font:var(--numweight) 44px/1.1 var(--display);font-stretch:var(--numwidth);transform-origin:left;margin-top:4px}
+.proof em{font:inherit;font-size:.5em;margin-left:4px}
+.proof,.ring b,.metrics b{letter-spacing:var(--tracking);transform:scale(var(--scaleX),var(--numscale))}
+.metrics b{display:inline-block;margin-inline:3px}
+.tune{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 28px;padding:20px 0;border-bottom:1px solid var(--line);margin-bottom:14px}
+.tune label{display:inline;margin:0;font-weight:550}
+.tune output{float:right;color:var(--mut);font-size:13px}
+.tune input{accent-color:var(--orange);padding:0}
+.tune input[type=range]{height:25px}
+.tune select{padding:9px}
+#swatches{gap:9px;padding-top:8px;flex-wrap:wrap}
+#swatches button,#color{border-radius:50%;width:25px;height:25px;margin:0;border:1px solid var(--line)}
+#color{border-radius:6px}
+#swatches button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:2px}
+section,.hero{border-radius:var(--radius,20px)}
+section:not(#fonts){padding:var(--pad)}
+.stack,.grid{gap:var(--gap)}
+.task{padding-block:var(--rowspace)}
+.task:last-child{padding-bottom:0}
+@media(max-width:900px){.tune{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}}
+@media(max-width:650px){.proof{font-size:32px}.liveRow .row{gap:0}.liveRow small{font-size:11px}.liveRow .primary{padding:10px}.tune{font-size:13px}#swatches{gap:7px}#swatches button,#color{width:21px;height:21px}.tune output{font-size:11px}}
+body{--pale:color-mix(in srgb,var(--orange) 11%,white);--accent:color-mix(in srgb,var(--orange) 70%,black)}body.dark{--pale:color-mix(in srgb,var(--orange) 16%,#202020);--accent:color-mix(in srgb,var(--orange) 70%,white)}</style>
 <aside><b class="logo"><i></i><span>XIUDAN OS</span></b><button class="fold" onclick="document.body.classList.add('folding');setTimeout(()=>document.body.classList.remove('folding'),350);foldNav(!document.body.classList.contains('slim'))"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 4v16m7-11-3 3 3 3"/></svg><span>收合選單</span></button><small>個人工作台</small><nav></nav><footer><b>X</b><span>Xiudan<br><small style="margin:0">個人空間</small></span></footer></aside>
-<main><header><h2 id="heading"></h2><div class="row"><button class="icon" id="fontToggle" aria-controls="fonts" aria-expanded="false" title="數字字體" aria-label="數字字體" onclick="showFonts($('#fonts').hidden)">Aa</button><button class="icon" id="mode" aria-label="切換深淺色" onclick="theme()"></button><button class="primary" onclick="edit()">＋ 新增任務</button></div></header><section id="fonts" hidden><div class="between"><h2>數字字體</h2><button onclick="showFonts(false)" aria-label="取消預覽">✕</button></div><div id="samples"></div><div class="between"><button onclick="preview(8)">回到原字體</button><button class="primary" id="fontSave">套用字體</button></div></section><div id="view"></div></main>
+<main><header><h2 id="heading"></h2><div class="row"><button class="icon" id="fontToggle" aria-controls="fonts" aria-expanded="false" title="外觀自訂" aria-label="外觀自訂" onclick="showFonts($('#fonts').hidden)">Aa</button><button class="icon" id="mode" aria-label="切換深淺色" onclick="theme()"></button><button class="primary" onclick="edit()">＋ 新增任務</button></div></header><section id="fonts" hidden>
+<div class="between"><h2>外觀自訂</h2><button onclick="showFonts(false)" aria-label="取消預覽">✕</button></div>
+<div class="liveRow"><div><small id="familyName"></small><div class="proof">29<em>%</em></div></div><div class="row"><button onclick="showFonts(false)">取消</button><button class="primary" id="fontSave">套用外觀</button></div></div>
+<div class="tune"><div><label for="weight">字體粗細</label><output></output><input id="weight" type="range" min="400" max="900" step="100"></div>
+<div><label for="widthNum">數字寬度</label><output></output><input id="widthNum" type="range" min="80" max="120" step="1"></div>
+<div><label for="tracking">數字字距</label><output></output><input id="tracking" type="range" min="-6" max="6" step=".5"></div>
+<div><label for="radius">卡片圓角</label><output></output><input id="radius" type="range" min="0" max="36"></div>
+<div><label for="density">介面疏密</label><select id="density"><option value="0">緊湊</option><option value="1">標準</option><option value="2">寬鬆</option></select></div>
+<div><label for="color">強調色</label><div class="row" id="swatches"><input id="color" type="color" aria-label="自訂強調色"></div></div></div>
+<div class="between"><strong>數字字體</strong><button onclick="restoreAppearance()">還原預設</button></div><div id="samples"></div>
+</section><div id="view"></div></main>
 <dialog id="modal"><form id="form"><div class="between"><h2 id="caption"></h2><button type="button" onclick="closeTask()" aria-label="關閉">✕</button></div><div id="fields"><label>任務名稱<input id="nameField" required maxlength="90" placeholder="接下來要做什麼？"></label><label>專案分類<input id="groupField" list="groups" maxlength="24" required><datalist id="groups"></datalist></label><label>專案階段（選填）<input id="phase" maxlength="36" placeholder="例如 初稿、修改、交付"></label><label>日期<input type="date" required id="dayField"></label><div class="row"><label>開始時間（選填）<input type="time" id="clockField"></label><label>預估分鐘<input type="number" min="1" max="1440" required id="minutes"></label></div><label><input type="checkbox" style="width:auto" id="star"> 列為今日重點</label></div><div class="between"><button type="button" id="del" style="color:#da503a">刪除</button><button class="primary">儲存任務</button></div></form></dialog>
 <script>
 const $=s=>document.querySelector(s),icons=['M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z','M9 12l3 3L22 4M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10','M3 5h18v16H3zM3 10h18M8 3v4M16 3v4','M2 6h8l2 3h10v12H2z','M12 22V12Q2 13 3 4q9 0 9 8 0-8 9-9 1 11-9 13','M21 13A9 9 0 1 1 11 3a8 8 0 0 0 10 10','M5 12l5 5 9-10','M8 4l8 8-8 8','M16 4l-8 8 8 8','M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0']
@@ -210,22 +247,49 @@ panel.addEventListener('cancel',e=>{e.preventDefault();closeTask()})
 panel.addEventListener('click',e=>{if(e.target===panel&&e.clientX<panel.getBoundingClientRect().left)closeTask()})
 const typefaces=[['Space Grotesk',700],['Archivo',800,'125%'],['Unbounded',700],['Manrope',800],['Montserrat',900],['Bricolage Grotesque',800],['Inter Tight',900],['SF Pro Display',800],['Dela Gothic One',400]]
 const fontKey='xiudan-number-font',readyFonts=new Set(),fontButtons=[]
-let committed=Number(localStorage.getItem(fontKey)??8),choice=committed
-if(!typefaces[committed])choice=committed=8
+const apKey='xiudan-appearance-1',defaults={font:1,weight:800,widthNum:100,tracking:-2.5,radius:20,density:1,color:'#ff6b00'}
+let savedAppearance={...defaults,...JSON.parse(localStorage.getItem(apKey)||'{}')},draft={...savedAppearance},choice=draft.font
+const controlNames=['weight','widthNum','tracking','radius','density','color']
+function updateStyle(){
+const style=document.body.style,put=(k,v)=>style.setProperty('--'+k,v)
+const {color,tracking,widthNum,weight,radius,density}=draft
+put('orange',color)
+put('numweight',weight)
+put('scaleX',widthNum/100)
+put('tracking',tracking/100+'em')
+put('radius',radius+'px')
+put('pad','clamp('+[12,16,20][density]+'px,2.3vw,'+[16,23,30][density]+'px)')
+put('rowspace',[9,15,21][density]+'px')
+put('gap','clamp(10px,'+[1.2,1.8,2.4][density]+'vw,'+[12,20,28][density]+'px)')
+for(let k of controlNames){
+let el=$('#'+k);el.value=draft[k]
+if(el.type==='range')el.previousElementSibling.textContent=draft[k]+({widthNum:'%',tracking:'%',radius:' px'}[k]||'')
+}
+document.querySelectorAll('#swatches button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.color===color)))
+}
+function restoreAppearance(){draft={...defaults};preview(1)}
 function preview(i){
-choice=i
+if(choice!==i)draft.weight=typefaces[i][1]
+choice=draft.font=i
 let [family,w,width]=typefaces[i],style=document.body.style
+let max=[700,900,900,800,900,800,900,900,400][i]
+$('#weight').max=max;$('#weight').disabled=i===8;draft.weight=Math.min(max,draft.weight)
+$('#familyName').textContent=i===1?'Archivo Expanded':family
 style.setProperty('--display',i===7?'-apple-system,BlinkMacSystemFont,system-ui':'"'+family+'",system-ui')
-style.setProperty('--numweight',w)
 style.setProperty('--numwidth',width||'normal')
 style.setProperty('--numscale',i===8?'.88':'1')
 fontButtons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
 $('#fontSave').disabled=!readyFonts.has(i)
+updateStyle()
 }
 function showFonts(open){
 $('#fonts').hidden=!open
 $('#fontToggle').setAttribute('aria-expanded',String(open))
-if(!open)preview(committed)
+if(!open){draft={...savedAppearance};choice=draft.font;preview(choice)}
+}
+for(let k of controlNames)$('#'+k).oninput=e=>{draft[k]=k==='color'?e.target.value:Number(e.target.value);updateStyle()}
+for(let [name,c] of Object.entries({亮橘:'#ff6b00',珊瑚:'#f04a62',紫色:'#8556ed',藍色:'#2278eb',綠色:'#079972'})){
+let b=document.createElement('button');b.title=name;b.setAttribute('aria-label',name);b.style.background=b.dataset.color=c;b.onclick=()=>{draft.color=c;updateStyle()};$('#swatches').insertBefore(b,$('#color'))
 }
 function setupType(){
 typefaces.forEach(([family,w,width],i)=>{
@@ -244,12 +308,12 @@ if(i===7){if(/Mac|iPhone|iPad/.test(navigator.platform))ok();else fail()}
 else if(i===8){if(document.readyState==='complete')verify();else window.addEventListener('load',verify)}
 else{
 let link=document.createElement('link');link.rel='stylesheet'
-link.href='https://fonts.googleapis.com/css2?family='+family.replaceAll(' ','+')+(width?':wdth,wght@125,800':':wght@'+w)+'&text=0123456789%25&display=swap'
+link.href='https://fonts.googleapis.com/css2?family='+family.replaceAll(' ','+')+(width?':wdth,wght@125,400..900':':wght@400..'+[700,900,900,800,900,800,900][i])+'&text=0123456789%25&display=swap'
 link.onload=verify;link.onerror=fail;document.head.appendChild(link)
 }
 })
 preview(choice)
-$('#fontSave').onclick=()=>{committed=choice;localStorage.setItem(fontKey,choice);showFonts(false)}
+$('#fontSave').onclick=()=>{savedAppearance={...draft};localStorage.setItem(apKey,JSON.stringify(savedAppearance));showFonts(false)}
 }
 setupType()
 catalog();route()
