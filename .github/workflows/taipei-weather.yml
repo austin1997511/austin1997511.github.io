@@ -1,0 +1,50 @@
+name: Refresh Taipei public weather
+on:
+  schedule:
+    - cron: '7 * * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/taipei-weather.yml'
+permissions:
+  contents: write
+concurrency:
+  group: taipei-weather
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch official Songshan weather observation
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import datetime as dt, json, pathlib, re, urllib.request
+          from zoneinfo import ZoneInfo
+          path=pathlib.Path('xiudan/assets/taipei-weather.json')
+          now=dt.datetime.now(dt.timezone.utc)
+          req=urllib.request.Request('https://aviationweather.gov/api/data/metar?ids=RCSS&format=json',headers={'Accept':'application/json','User-Agent':'TaipeiPublicWeatherDashboard/1.0'})
+          with urllib.request.urlopen(req,timeout=15) as res:
+              rows=json.loads(res.read(120000))
+          row=next(x for x in rows if x.get('icaoId')=='RCSS')
+          temp=row['temp']; obs=dt.datetime.fromtimestamp(row['obsTime'],dt.timezone.utc)
+          if not isinstance(temp,(int,float)) or not -70<=temp<=65 or abs((now-obs).total_seconds())>10800:
+              raise ValueError('Invalid or stale weather observation')
+          w=row.get('wxString') or ''; cloud=row.get('cover') or ''
+          code=95 if 'TS' in w else 71 if 'SN' in w else 61 if re.search('RA|SH',w) else 51 if 'DZ' in w else 45 if re.search('FG|BR',w) else {'OVC':3,'BKN':2,'SCT':2,'FEW':1,'CLR':0,'SKC':0,'CAVOK':0,'NSC':0,'NCD':0}.get(cloud,4)
+          h=now.astimezone(ZoneInfo('Asia/Taipei')).hour
+          data={'temperature':temp,'code':code,'isDay':6<=h<18,'observedAt':obs.isoformat(),'fetchedAt':int(now.timestamp()*1000),'location':'台北松山','source':'NOAA METAR 台北松山'}
+          path.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+          PY
+      - name: Update only public weather snapshot
+        shell: bash
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- xiudan/assets/taipei-weather.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Refresh public Taipei weather'
+            git push origin HEAD:main
+          fi
