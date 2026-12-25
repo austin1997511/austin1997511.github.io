@@ -1,9 +1,9 @@
 {
-  "temperature": 14,
+  "temperature": 13,
   "code": 51,
   "isDay": false,
-  "observedAt": "2026-12-25T13:00:00+00:00",
-  "fetchedAt": 1798205402328,
+  "observedAt": "2026-12-25T14:00:00+00:00",
+  "fetchedAt": 1798209014855,
   "location": "台北松山",
   "source": "NOAA METAR 台北松山"
 }
