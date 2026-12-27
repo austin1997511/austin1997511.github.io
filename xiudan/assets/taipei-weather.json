@@ -2,8 +2,8 @@
   "temperature": 12,
   "code": 2,
   "isDay": false,
-  "observedAt": "2026-12-27T13:00:00+00:00",
-  "fetchedAt": 1798378203383,
+  "observedAt": "2026-12-27T14:00:00+00:00",
+  "fetchedAt": 1798381696530,
   "location": "台北松山",
   "source": "NOAA METAR 台北松山"
 }
