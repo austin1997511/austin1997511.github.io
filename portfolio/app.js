@@ -4,12 +4,12 @@ const dialog=$("#lightbox");if(dialog){const pics=$$(".gallery-image img");let i
 const copy=$("#copy-link");if(copy)copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(location.href);const label=copy.querySelector("[data-en][data-zh]")||copy;label.textContent=lang==="zh"?"已複製":"Link copied";setTimeout(()=>{label.textContent=lang==="zh"?"複製作品連結":"Copy project link"},1800)}catch{window.prompt(lang==="zh"?"複製作品網址":"Copy this project URL",location.href)}});const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 if(!reduced.matches&&"IntersectionObserver" in window){
 const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){if(!entry.target.hidden&&!entry.target.classList.contains("entered"))entry.target.classList.add("editorial-enter");observer.unobserve(entry.target)}}),{threshold:.06});
-$(".work-card:not([hidden]),.gallery-image").forEach(el=>{if(el.getBoundingClientRect().top>innerHeight+40)observer.observe(el)});
+$$(".work-card:not([hidden]),.gallery-image").forEach(el=>{if(el.getBoundingClientRect().top>innerHeight+40)observer.observe(el)});
 }
 // Native cross-document image continuity, with the normal link as the fallback.
 function localCase(url){try{const u=new URL(url,location.href);return u.origin===location.origin&&/\/portfolio\/work\/[^/]+\/(?:index\.html)?$/.test(u.pathname)?u.pathname.replace(/index\.html$/,""):null}catch{return null}}
 if(!reduced.matches){
-window.addEventListener("pageswap",e=>{if(!e.viewTransition)return;const to=localCase(e.activation?.entry?.url);if(!to)return;const source=$(".work-link,.feature-link,.next-project").find(a=>localCase(a.href)===to&&(a.matches(":hover")||a.contains(document.activeElement)))||$(".work-link,.feature-link,.next-project").find(a=>localCase(a.href)===to&&!a.closest("[hidden]"));const art=source?.querySelector(".work-img,.feature-media,img");if(art)art.style.viewTransitionName="project-art"});
+window.addEventListener("pageswap",e=>{if(!e.viewTransition)return;const to=localCase(e.activation?.entry?.url);if(!to)return;const source=$$(".work-link,.feature-link,.next-project").find(a=>localCase(a.href)===to&&(a.matches(":hover")||a.contains(document.activeElement)))||$$(".work-link,.feature-link,.next-project").find(a=>localCase(a.href)===to&&!a.closest("[hidden]"));const art=source?.querySelector(".work-img,.feature-media,img");if(art)art.style.viewTransitionName="project-art"});
 window.addEventListener("pagereveal",e=>{if(e.viewTransition&&localCase(location.href)){const art=$(".case-hero");if(art){art.style.viewTransitionName="project-art";e.viewTransition.finished.catch(()=>{}).finally(()=>art.style.viewTransitionName="")}}});
 }
 })();
