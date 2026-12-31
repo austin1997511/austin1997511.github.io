@@ -7,7 +7,6 @@ const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entr
 $(".work-card:not([hidden]),.gallery-image").forEach(el=>{if(el.getBoundingClientRect().top>innerHeight+40)observer.observe(el)});
 }
 // Native cross-document image continuity, with the normal link as the fallback.
-const homePath=/\/portfolio\/(?:index\.html)?$/;
 function localCase(url){try{const u=new URL(url,location.href);return u.origin===location.origin&&/\/portfolio\/work\/[^/]+\/(?:index\.html)?$/.test(u.pathname)?u.pathname.replace(/index\.html$/,""):null}catch{return null}}
 if(!reduced.matches){
 window.addEventListener("pageswap",e=>{if(!e.viewTransition)return;const to=localCase(e.activation?.entry?.url);if(!to)return;const source=$(".work-link,.feature-link,.next-project").find(a=>localCase(a.href)===to&&(a.matches(":hover")||a.contains(document.activeElement)))||$(".work-link,.feature-link,.next-project").find(a=>localCase(a.href)===to&&!a.closest("[hidden]"));const art=source?.querySelector(".work-img,.feature-media,img");if(art)art.style.viewTransitionName="project-art"});
