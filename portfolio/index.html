@@ -12,7 +12,7 @@
 .object-count{font-variant-numeric:tabular-nums;color:#bbb;font-size:12px;white-space:nowrap;letter-spacing:.08em}
 .object-stage{height:clamp(320px,37vw,510px);position:relative;perspective:1000px;overflow:hidden;touch-action:pan-y;cursor:grab}
 .object-stage.dragging{cursor:grabbing;user-select:none}
-.object-card{position:absolute;left:50%;top:50%;width:clamp(116px,19vw,244px);aspect-ratio:1.28;display:block;transform-style:preserve-3d;outline:none;will-change:transform;border-radius:8px;background:#2c2c30;box-shadow:0 16px 28px #0006;cursor:pointer;-webkit-user-drag:none;user-select:none;transition:filter .18s;transform-origin:center}
+.object-card{position:absolute;left:50%;top:50%;width:clamp(116px,16vw,220px);aspect-ratio:1.28;display:block;transform-style:preserve-3d;outline:none;will-change:transform;border-radius:8px;background:#2c2c30;box-shadow:0 16px 28px #0006;cursor:pointer;-webkit-user-drag:none;user-select:none;transition:filter .18s;transform-origin:center}
 .object-card::before,.object-card::after{content:"";position:absolute;pointer-events:none;border-radius:8px}
 .object-card::before{inset:0;transform:translateZ(-9px);background:linear-gradient(135deg,#888a,#353437 60%);box-shadow:0 0 0 1px #ffffff24}
 .object-card::after{inset:0;transform:translateZ(2px);border:1px solid #ffffff54;box-shadow:inset 0 1px 2px #ffffff65,inset 0 -1px 1px #0005}
@@ -51,8 +51,8 @@ document.addEventListener('DOMContentLoaded',()=>{
  }
  function paint(){
   if(mode!=='objects'||!items.length)return; const w=stage.clientWidth,h=stage.clientHeight; if(!w||!h)return;
-  const mobile=w<640,rx=Math.min(w*.245,mobile?124:290),ry=Math.min(h*.18,mobile?64:98),rz=mobile?85:155,n=items.length;
-  items.forEach((a,i)=>{const t=angle+i*2*Math.PI/n,phase=i*1.73,front=Math.cos(t),side=Math.sin(t),x=side*rx+(i%2===0?1:-1)*w*.014,y=Math.sin(t*1.0+phase*.65)*ry*.46+(i%2===0?-1:1)*ry*.53+tilt*18,z=front*rz;const scale=n===1?1.1:.80+.19*(front+1)/2,rotY=side*-42,rotX=-15+Math.cos(t+phase)*18+tilt*7,rotZ=Math.sin(t+phase)*13;
+  const mobile=w<640,rx=Math.min(w*.245,mobile?124:290),ry=Math.min(h*.14,mobile?54:76),rz=mobile?85:155,n=items.length;
+  items.forEach((a,i)=>{const t=angle+i*2*Math.PI/n,phase=i*1.73,front=Math.cos(t),side=Math.sin(t),x=side*rx+(i%2===0?1:-1)*w*.014,y=Math.sin(t*1.0+phase*.65)*ry*.46+(i%2===0?-1:1)*ry*.53+tilt*7,z=front*rz;const scale=n===1?1.1:.80+.19*(front+1)/2,rotY=side*-42,rotX=-15+Math.cos(t+phase)*18+tilt*7,rotZ=Math.sin(t+phase)*13;
    a.style.zIndex=String(Math.round(250+z));a.style.transform='translate3d(calc(-50% + '+(n===1?0:x).toFixed(2)+'px),calc(-50% + '+(n===1?0:y).toFixed(2)+'px),'+(n===1?0:z).toFixed(2)+'px) rotateY('+rotY.toFixed(2)+'deg) rotateX('+rotX.toFixed(2)+'deg) rotateZ('+rotZ.toFixed(2)+'deg) scale('+scale.toFixed(3)+')';
   });
  }
